@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6385517841398178811
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4236411206976520610}
+  - component: {fileID: 3255760097543867434}
+  m_Layer: 0
+  m_Name: VFXDirector
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4236411206976520610
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6385517841398178811}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3255760097543867434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6385517841398178811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33723414885e896458e33098dee11576, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sentils.VFXJuice.VFXDirector
+  wallBounce: {fileID: 5606323331158284103, guid: a31c3dd91dc2e2a4ea3265a87c0dee69, type: 3}
+  marbleHit: {fileID: 7280943703070203611, guid: 28daa0118bfbf0b4aa3240b9d9f1cd26, type: 3}
+  targetKnockout: {fileID: 8161107731151649940, guid: f190afbbd34233f4aaf06165c6ea804e, type: 3}
+  karbitExplosion: {fileID: 3035121024398491950, guid: bba414c2def05ec4784f722aebdb270e, type: 3}
+  retakSplit: {fileID: 2696131589924870500, guid: 62d788e3d1a8ee44dbefa1e13ee8427a, type: 3}
+  hantuPierce: {fileID: 7196428556723206895, guid: de7914e056293934497f8f28975696f6, type: 3}
+  gotriHeavyHit: {fileID: 1668419274261332525, guid: 6998f5d8ff079854b81a5e825f9e27fc, type: 3}
+  sultanKnockout: {fileID: 173817242589269122, guid: 11ebc6c933372f448b1ec02047abb84a, type: 3}
+  auraSultan: {fileID: 2323586181105337731, guid: ea46bd01070d0c04696dd523598cbef2, type: 3}
+  auraHantu: {fileID: 7675967728664246487, guid: 0bb9f564858c2ac4fadee1d5298c1c3d, type: 3}
+  auraMagnet: {fileID: 7757281049475794613, guid: f71ff2f648de2e04ab5f79a895862167, type: 3}
+  magnetBeam: {fileID: 6955196362089340914, guid: 95eca30ee1be9d0488acb3462410fef5, type: 3}
+  anginPutingBeliung: {fileID: 6088303467209118460, guid: 7bc237b36461147499971cd0c92f9ea4, type: 3}
+  karbitPrefabRadius: 2
+  effectLifetime: 3
+  arenaSize: 20
