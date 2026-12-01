@@ -50,13 +50,13 @@ MonoBehaviour:
   karbitExplosion: {fileID: 3035121024398491950, guid: bba414c2def05ec4784f722aebdb270e, type: 3}
   retakSplit: {fileID: 2696131589924870500, guid: 62d788e3d1a8ee44dbefa1e13ee8427a, type: 3}
   hantuPierce: {fileID: 7196428556723206895, guid: de7914e056293934497f8f28975696f6, type: 3}
-  gotriHeavyHit: {fileID: 1668419274261332525, guid: 6998f5d8ff079854b81a5e825f9e27fc, type: 3}
+  gotriHeavyHit: {fileID: 975288819282871749, guid: 11c8806255fdc1e4f924814f3595b9bd, type: 3}
   sultanKnockout: {fileID: 173817242589269122, guid: 11ebc6c933372f448b1ec02047abb84a, type: 3}
   auraSultan: {fileID: 2323586181105337731, guid: ea46bd01070d0c04696dd523598cbef2, type: 3}
   auraHantu: {fileID: 7675967728664246487, guid: 0bb9f564858c2ac4fadee1d5298c1c3d, type: 3}
   auraMagnet: {fileID: 7757281049475794613, guid: f71ff2f648de2e04ab5f79a895862167, type: 3}
   magnetBeam: {fileID: 6955196362089340914, guid: 95eca30ee1be9d0488acb3462410fef5, type: 3}
-  anginPutingBeliung: {fileID: 6088303467209118460, guid: 7bc237b36461147499971cd0c92f9ea4, type: 3}
+  anginPutingBeliung: {fileID: 2719225221416569607, guid: d5e5ca248ab1b08459b0fd6e060f14dd, type: 3}
   karbitPrefabRadius: 2
   effectLifetime: 3
   arenaSize: 20

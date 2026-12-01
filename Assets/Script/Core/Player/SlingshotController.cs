@@ -13,6 +13,10 @@ namespace Sentils.Gameplay
         public float MaxSpeed = 22f;
         public LineRenderer AimLine;
 
+        // [JENIS KELERENG] Jenis kelereng yang ditembak berikutnya.
+        // Sementara dipilih lewat tombol 1-9 (DebugPickType). Nanti diisi sistem karung/giliran.
+        public MarbleType SelectedType = MarbleType.Default;
+
         public float CurrentPull01 { get; private set; }
 
         public event System.Action OnShotFired;
@@ -27,6 +31,9 @@ namespace Sentils.Gameplay
 
         void Update()
         {
+#if UNITY_EDITOR
+            DebugPickType();   // [JENIS KELERENG] ganti jenis dengan tombol 1-9 (hanya di Editor)
+#endif
             if (GameManager != null && (GameManager.ShotsLeft <= 0 || GameManager.IsSettling))
             {
                 CurrentPull01 = 0f;
@@ -60,7 +67,9 @@ namespace Sentils.Gameplay
                 if (AimLine != null)
                 {
                     AimLine.SetPosition(0, LaunchOrigin.position);
-                    AimLine.SetPosition(1, LaunchOrigin.position + pull);
+                    // [JENIS KELERENG] panjang garis bidik tergantung jenis (Mata Kucing 2x lebih panjang)
+                    float aimLength = MarbleDatabase.Get(SelectedType).AimLineMultiplier;
+                    AimLine.SetPosition(1, LaunchOrigin.position + pull * aimLength);
                 }
             }
 
@@ -85,6 +94,7 @@ namespace Sentils.Gameplay
 
             GameObject go = Instantiate(ProjectilePrefab, LaunchOrigin.position, Quaternion.identity);
             go.SetActive(true);
+            MarbleAbility.Attach(go, SelectedType);   // [JENIS KELERENG] pasang perilaku khusus sesuai jenis
             Rigidbody rb = go.GetComponent<Rigidbody>();
             if (rb != null)
             {
@@ -93,6 +103,25 @@ namespace Sentils.Gameplay
 
             OnShotFired?.Invoke();
         }
+
+#if UNITY_EDITOR
+        // [JENIS KELERENG] Tes di Editor: tombol 1-9 memilih jenis kelereng sesuai urutan MarbleType
+        // (1 = Default, 2 = Gotri Besi, ... 9 = Sultan). Dipanggil dari Update().
+        void DebugPickType()
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return;
+
+            var keys = new[] { kb.digit1Key, kb.digit2Key, kb.digit3Key, kb.digit4Key, kb.digit5Key,
+                               kb.digit6Key, kb.digit7Key, kb.digit8Key, kb.digit9Key };
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (!keys[i].wasPressedThisFrame) continue;
+                SelectedType = (MarbleType)i;
+                Debug.Log($"[Prototype] Kelereng dipilih: {MarbleDatabase.Get(SelectedType).Name}");
+            }
+        }
+#endif
 
         Vector3 ScreenToWorld(Vector2 screenPos)
         {

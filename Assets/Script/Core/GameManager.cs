@@ -96,6 +96,13 @@ namespace Sentils.Gameplay
                     TargetsRemaining = Mathf.Max(0, TargetsRemaining - 1);
                     ScoreChips += 10;
                     ScoreMult += 1;
+                    // [JENIS KELERENG] Bonus Gundu Sultan: tiap target yang keluar saat tembakan
+                    // Sultan memberi tambahan Chips dan koin. (Jenis lain tidak memengaruhi blok ini.)
+                    if (MarbleAbility.CurrentShotType == MarbleType.Sultan)
+                    {
+                        ScoreChips += 40;   // +40 Chips per target
+                        Coins += 1;         // +$1 per target
+                    }
                     Debug.Log($"[Prototype] Knockout! {marble.name}. Targets left: {TargetsRemaining}. Score: {ScoreChips} x {ScoreMult}");
                 }
             }
