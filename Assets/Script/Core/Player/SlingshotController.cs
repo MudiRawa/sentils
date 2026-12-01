@@ -3,23 +3,24 @@ using UnityEngine.InputSystem;
 
 namespace Sentils.Gameplay
 {
+    // Bidik dan tembak: tahan mouse dan tarik -> garis bidik muncul -> lepas = tembak.
     public class SlingshotController : MonoBehaviour
     {
         public GameManager GameManager;
         public Camera MainCamera;
-        public GameObject ProjectilePrefab;
-        public Transform LaunchOrigin;
-        public float Power = 8f;
-        public float MaxSpeed = 22f;
-        public LineRenderer AimLine;
+        public GameObject ProjectilePrefab;   // kelereng tembak (nonaktif sampai ditembak)
+        public Transform LaunchOrigin;        // titik kelereng keluar
+        public float Power = 8f;              // kecepatan tembak per satuan tarikan
+        public float MaxSpeed = 22f;          // batas kecepatan tembak
+        public LineRenderer AimLine;          // garis bidik
 
         // [JENIS KELERENG] Jenis kelereng yang ditembak berikutnya.
         // Sementara dipilih lewat tombol 1-9 (DebugPickType). Nanti diisi sistem karung/giliran.
         public MarbleType SelectedType = MarbleType.Default;
 
-        public float CurrentPull01 { get; private set; }
+        public float CurrentPull01 { get; private set; }   // kekuatan tarikan 0-1 (dibaca HUD)
 
-        public event System.Action OnShotFired;
+        public event System.Action OnShotFired;            // didengar GameManager
 
         private bool isDragging;
         private Vector3 dragStartWorld;
@@ -34,6 +35,7 @@ namespace Sentils.Gameplay
 #if UNITY_EDITOR
             DebugPickType();   // [JENIS KELERENG] ganti jenis dengan tombol 1-9 (hanya di Editor)
 #endif
+            // Tidak bisa bidik kalau tembakan habis atau kelereng belum berhenti
             if (GameManager != null && (GameManager.ShotsLeft <= 0 || GameManager.IsSettling))
             {
                 CurrentPull01 = 0f;
@@ -43,6 +45,7 @@ namespace Sentils.Gameplay
             var mouse = Mouse.current;
             if (mouse == null) return;
 
+            // Mulai tarik
             if (mouse.leftButton.wasPressedThisFrame)
             {
                 isDragging = true;
@@ -55,6 +58,7 @@ namespace Sentils.Gameplay
                 }
             }
 
+            // Sedang tarik: perbarui kekuatan dan garis bidik
             if (mouse.leftButton.isPressed && isDragging)
             {
                 Vector3 current = ScreenToWorld(mouse.position.ReadValue());
@@ -73,6 +77,7 @@ namespace Sentils.Gameplay
                 }
             }
 
+            // Lepas: tembak ke arah berlawanan tarikan
             if (mouse.leftButton.wasReleasedThisFrame && isDragging)
             {
                 isDragging = false;
@@ -88,6 +93,7 @@ namespace Sentils.Gameplay
             }
         }
 
+        // Buat kelereng dari ProjectilePrefab lalu beri kecepatan
         void Shoot(Vector3 velocity)
         {
             if (ProjectilePrefab == null || LaunchOrigin == null) return;
@@ -123,6 +129,7 @@ namespace Sentils.Gameplay
         }
 #endif
 
+        // Posisi mouse -> titik di lantai (setinggi LaunchOrigin)
         Vector3 ScreenToWorld(Vector2 screenPos)
         {
             if (MainCamera == null) return LaunchOrigin != null ? LaunchOrigin.position : Vector3.zero;

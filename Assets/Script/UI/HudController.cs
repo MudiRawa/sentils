@@ -6,38 +6,45 @@ using Sentils.Gameplay;
 
 namespace Sentils.UI
 {
-    /// <summary>
-    /// Presentation-only bridge between gameplay state and the in-level HUD.
-    /// The HUD visuals are built by InLevelHudBuilder; this component only updates text/colors.
-    /// </summary>
+    // Menampilkan data GameManager ke HUD (hanya mengubah teks dan warna, tidak mengubah gameplay).
+    // Objek HUD dicari berdasarkan nama di CacheReferences, jadi jangan ganti nama objek di Canvas.
     public class HudController : MonoBehaviour
     {
         private GameManager gameManager;
         private SlingshotController slingshot;
 
+        // Elemen HUD (diisi CacheReferences)
+        // Level
         private TMP_Text levelNumber;
         private TMP_Text levelTotal;
         private TMP_Text levelBadgeLabel;
 
+        // Skor target dan skor sekarang
         private TMP_Text targetValue;
         private TMP_Text scoreValue;
         private TMP_Text scoreMax;
         private RectTransform scoreFill;
 
+        // Chips dan Mult
         private TMP_Text chipsValue;
         private TMP_Text multValue;
 
+        // Jumlah tembakan
         private TMP_Text shotsCount;
         private Image[] shotDots;
 
+        // Uang
         private TMP_Text moneyValue;
 
+        // Bar kekuatan tarikan
         private RectTransform powerFill;
         private RectTransform powerKnob;
         private TMP_Text powerValue;
 
+        // Tombol Geser
         private TMP_Text moveCount;
 
+        // Nilai terakhir yang ditampilkan: teks hanya diganti kalau nilainya berubah
         private int cachedShots = -1;
         private int cachedChips = -1;
         private int cachedMult = -1;
@@ -49,6 +56,7 @@ namespace Sentils.UI
         private float cachedProgress = -1f;
         private float cachedPower = -1f;
 
+        // Warna titik tembakan: Teal = masih ada, Track = sudah dipakai
         private static readonly Color Teal = new Color(0.165f, 0.616f, 0.561f, 1f);
         private static readonly Color Track = new Color(0.847f, 0.816f, 0.749f, 1f);
 
@@ -57,6 +65,7 @@ namespace Sentils.UI
             CacheReferences();
         }
 
+        // Tiap frame: cari GameManager lalu perbarui semua bagian HUD
         private void LateUpdate()
         {
             if (gameManager == null)
@@ -85,6 +94,7 @@ namespace Sentils.UI
             UpdatePower();
         }
 
+        // Cari semua elemen HUD sekali di awal (berdasarkan nama objek)
         private void CacheReferences()
         {
             Transform root = transform.Find("HUD_Root");
@@ -173,12 +183,14 @@ namespace Sentils.UI
             }
         }
 
+        // Ambil teks anak bernama `name` (null kalau tidak ada)
         private static TMP_Text GetText(Transform parent, string name)
         {
             Transform child = parent.Find(name);
             return child != null ? child.GetComponent<TMP_Text>() : null;
         }
 
+        // "LEVEL 1", "/ 6", dan label LEVEL BIASA / LEVEL BOSS
         private void UpdateLevel()
         {
             if (levelNumber == null)
@@ -195,6 +207,7 @@ namespace Sentils.UI
             }
         }
 
+        // Angka skor target
         private void UpdateTarget()
         {
             if (targetValue == null)
@@ -207,6 +220,7 @@ namespace Sentils.UI
             }
         }
 
+        // Skor sekarang (Chips x Mult) dan bar progres ke skor target
         private void UpdateScore()
         {
             int currentScore = gameManager.ScoreChips * gameManager.ScoreMult;
@@ -236,6 +250,7 @@ namespace Sentils.UI
             }
         }
 
+        // Angka Chips dan Mult
         private void UpdateChipsAndMult()
         {
             if (chipsValue != null && gameManager.ScoreChips != cachedChips)
@@ -251,6 +266,7 @@ namespace Sentils.UI
             }
         }
 
+        // Sisa tembakan: teks dan titik-titiknya
         private void UpdateShots()
         {
             if (shotsCount != null && gameManager.ShotsLeft != cachedShots)
@@ -271,6 +287,7 @@ namespace Sentils.UI
             }
         }
 
+        // Uang ditampilkan sebagai Rp (Coins x 1000)
         private void UpdateMoney()
         {
             if (moneyValue == null || gameManager.Coins == cachedCoins)
@@ -280,6 +297,7 @@ namespace Sentils.UI
             cachedCoins = gameManager.Coins;
         }
 
+        // Jatah Geser
         private void UpdateMoves()
         {
             if (moveCount == null || gameManager.MovesLeft == cachedMoves)
@@ -289,6 +307,7 @@ namespace Sentils.UI
             cachedMoves = gameManager.MovesLeft;
         }
 
+        // Bar dan persen kekuatan tarikan dari SlingshotController
         private void UpdatePower()
         {
             if (powerFill == null)

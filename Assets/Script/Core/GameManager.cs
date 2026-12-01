@@ -3,30 +3,36 @@ using System.Collections;
 
 namespace Sentils.Gameplay
 {
+    // Pengatur jalannya level: tembakan, skor, dan target yang tersisa.
+    // Alur: pemain menembak -> HandleShotFired -> SettleAndScore (tunggu semua berhenti, lalu hitung skor).
     public class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
 
+        // Referensi (diisi di Inspector)
         public Arena Arena;
         public SlingshotController Slingshot;
 
-        public int MaxShots = 4;
-        public float SettleTime = 1.2f;
+        // Pengaturan tembakan
+        public int MaxShots = 4;           // jumlah tembakan per level
+        public float SettleTime = 1.2f;    // jeda setelah semua kelereng berhenti, sebelum skor dihitung
 
+        // Status level (dibaca HudController)
         public int ShotsLeft;
-        public int ScoreChips;
+        public int ScoreChips;             // skor akhir = ScoreChips x ScoreMult
         public int ScoreMult = 1;
         public int TargetsRemaining;
 
-        public int TargetScore = 100;
+        // Data level
+        public int TargetScore = 100;      // skor yang harus dicapai
         public int Coins = 4;
-        public int MovesLeft = 2;
+        public int MovesLeft = 2;          // jatah "Geser"
         public int Level = 1;
         public int MaxLevel = 6;
         public bool IsBossLevel;
 
         private Coroutine settleRoutine;
-        public bool IsSettling;
+        public bool IsSettling;            // true saat menunggu kelereng berhenti (menembak diblokir)
 
         void Awake()
         {
@@ -48,6 +54,7 @@ namespace Sentils.Gameplay
                 Slingshot.OnShotFired -= HandleShotFired;
         }
 
+        // Hitung kelereng yang IsTarget
         int CountTargets()
         {
             int count = 0;
@@ -58,6 +65,7 @@ namespace Sentils.Gameplay
             return count;
         }
 
+        // Dipanggil SlingshotController tiap menembak: kurangi tembakan, mulai hitung skor
         void HandleShotFired()
         {
             ShotsLeft = Mathf.Max(0, ShotsLeft - 1);
@@ -71,6 +79,7 @@ namespace Sentils.Gameplay
             IsSettling = true;
             yield return new WaitForSeconds(0.3f);
 
+            // 1. Tunggu semua benda berhenti (maksimal 8 detik)
             float timeout = 8f;
             float t = 0f;
             while (t < timeout)
@@ -86,8 +95,10 @@ namespace Sentils.Gameplay
                 yield return null;
             }
 
+            // 2. Jeda sebentar
             yield return new WaitForSeconds(SettleTime);
 
+            // 3. Target yang keluar arena: +10 Chips, +1 Mult
             foreach (var marble in FindObjectsByType<Marble>(FindObjectsSortMode.None))
             {
                 if (marble.IsTarget && !marble.IsKnockedOut && Arena != null && Arena.IsOutside(marble.transform.position))
@@ -96,17 +107,17 @@ namespace Sentils.Gameplay
                     TargetsRemaining = Mathf.Max(0, TargetsRemaining - 1);
                     ScoreChips += 10;
                     ScoreMult += 1;
-                    // [JENIS KELERENG] Bonus Gundu Sultan: tiap target yang keluar saat tembakan
-                    // Sultan memberi tambahan Chips dan koin. (Jenis lain tidak memengaruhi blok ini.)
+                    // [JENIS KELERENG] Sultan: tiap target keluar -> +40 Chips dan +$1
                     if (MarbleAbility.CurrentShotType == MarbleType.Sultan)
                     {
-                        ScoreChips += 40;   // +40 Chips per target
-                        Coins += 1;         // +$1 per target
+                        ScoreChips += 40;
+                        Coins += 1;
                     }
                     Debug.Log($"[Prototype] Knockout! {marble.name}. Targets left: {TargetsRemaining}. Score: {ScoreChips} x {ScoreMult}");
                 }
             }
 
+            // 4. Menang (target habis, bonus koin 4 + sisa tembakan) atau kalah (tembakan habis)
             if (TargetsRemaining <= 0)
             {
                 Coins += 4 + ShotsLeft;
