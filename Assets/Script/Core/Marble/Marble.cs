@@ -23,6 +23,39 @@ namespace Sentils.Gameplay
         bool _outsideFxPlayed;
 
         void Awake() { Body = GetComponent<Rigidbody>(); }
+
+        // Pengaman: kelereng yang tembus lantai di dalam arena dikembalikan ke atas lantai
+        void FixedUpdate()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.Arena == null || Body == null) return;
+
+            Vector3 p = Body.position;
+            Vector3 flat = p - gm.Arena.Center;
+            flat.y = 0f;
+            if (p.y < -0.3f && p.y > -3f && flat.magnitude < gm.Arena.Radius - 0.3f)
+            {
+                p.y = 0.5f;
+                Body.position = p;
+                Body.linearVelocity = new Vector3(Body.linearVelocity.x, 0f, Body.linearVelocity.z);
+            }
+        }
+
+        // Kena lantai: buang pantulan ke atas supaya kelereng tidak lompat-lompat
+        void KillHop()
+        {
+            Vector3 v = Body.linearVelocity;
+            if (v.y > 0f)
+            {
+                v.y = 0f;
+                Body.linearVelocity = v;
+            }
+        }
+
+        void OnCollisionStay(Collision c)
+        {
+            if (c.GetContact(0).normal.y > 0.7f) KillHop();
+        }
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }
 
@@ -49,11 +82,15 @@ namespace Sentils.Gameplay
         // Efek pantul dinding dan benturan antar kelereng
         void OnCollisionEnter(Collision c)
         {
+            ContactPoint cp = c.GetContact(0);
+            if (cp.normal.y > 0.7f)   // lantai
+            {
+                KillHop();
+                return;
+            }
+
             float speed = c.relativeVelocity.magnitude;
             if (speed < MinImpactSpeed) return;
-
-            ContactPoint cp = c.GetContact(0);
-            if (cp.normal.y > 0.7f) return;   // lantai
 
             var other = c.collider.GetComponent<Marble>();
             if (other == null)

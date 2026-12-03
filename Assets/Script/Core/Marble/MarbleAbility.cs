@@ -53,6 +53,7 @@ namespace Sentils.Gameplay
             Type = type;
             _rb = GetComponent<Rigidbody>();
             _col = GetComponent<SphereCollider>();
+            _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;   // cegah tembus lantai/target saat melaju cepat
             _marble = GetComponent<Marble>();
             if (_marble == null) _marble = gameObject.AddComponent<Marble>();
 
@@ -61,7 +62,7 @@ namespace Sentils.Gameplay
             _rb.linearDamping *= stats.Drag;
             _rb.angularDamping *= stats.Drag;
             _col.sharedMaterial = MarbleDatabase.GetMaterial(type);
-            ApplyTint(stats.Tint);
+            if (!ApplySkin(type)) ApplyTint(stats.Tint);   // pakai model 3D kalau ada, kalau tidak pakai warna
 
             _marble.IgnoresWind = type == MarbleType.MataKucing;           // kebal angin
             _marble.SuppressDefaultHitVfx = type == MarbleType.GotriBesi;  // punya efek benturan sendiri
@@ -69,9 +70,30 @@ namespace Sentils.Gameplay
             if (type == MarbleType.Sultan) _aura = VFXDirector.AttachMarbleAura(transform, MarbleAura.Sultan);
             if (type == MarbleType.Hantu) _aura = VFXDirector.AttachMarbleAura(transform, MarbleAura.Hantu);
             if (type == MarbleType.Magnet) _aura = VFXDirector.AttachMarbleAura(transform, MarbleAura.Magnet);
+            if (type == MarbleType.BolaBekel) _aura = VFXDirector.AttachMarbleAura(transform, MarbleAura.BolaBekel);
+            if (type == MarbleType.MataKucing) _aura = VFXDirector.AttachMarbleAura(transform, MarbleAura.MataKucing);
         }
 
-        // Warna badan (kosong = warna prefab). Belahan Retak memakai tint kosong, jadi tetap pink.
+        // Pasang model 3D dari Resources/MarbleSkins/<Jenis>. Prefab-nya dibuat lewat menu
+        // Sentils > Marble > Generate Marble Skins. Return false kalau jenis ini belum punya model.
+        bool ApplySkin(MarbleType type)
+        {
+            if (transform.Find("Skin") != null) return true;   // sudah punya (misal belahan Retak mewarisi dari induk)
+
+            var prefab = Resources.Load<GameObject>("MarbleSkins/" + type);
+            if (prefab == null) return false;
+
+            var bawaan = GetComponent<MeshRenderer>();
+            if (bawaan != null) bawaan.enabled = false;   // sembunyikan bola bawaan, collider tetap
+
+            var skin = Instantiate(prefab, transform);
+            skin.name = "Skin";
+            skin.transform.localPosition = Vector3.zero;
+            skin.transform.localRotation = Quaternion.identity;
+            return true;
+        }
+
+        // Warna badan (kosong = warna prefab). Hanya dipakai kalau jenis belum punya model 3D.
         void ApplyTint(Color? tint)
         {
             if (tint == null) return;

@@ -55,8 +55,15 @@ MonoBehaviour:
   auraSultan: {fileID: 2323586181105337731, guid: ea46bd01070d0c04696dd523598cbef2, type: 3}
   auraHantu: {fileID: 7675967728664246487, guid: 0bb9f564858c2ac4fadee1d5298c1c3d, type: 3}
   auraMagnet: {fileID: 7757281049475794613, guid: f71ff2f648de2e04ab5f79a895862167, type: 3}
+  auraBolaBekel: {fileID: 4887117016806861724, guid: 05958915aec94fe41b1965550a5ca9ee, type: 3}
+  auraMataKucing: {fileID: 2140009512478298474, guid: c711d4782454a8247b25039d42e5fe9a, type: 3}
   magnetBeam: {fileID: 6955196362089340914, guid: 95eca30ee1be9d0488acb3462410fef5, type: 3}
   anginPutingBeliung: {fileID: 2719225221416569607, guid: d5e5ca248ab1b08459b0fd6e060f14dd, type: 3}
+  effectScale: 2.2
+  shakeStrength: 0.5
+  shakeDuration: 0.4
+  screenFlash: 0.45
+  hitStop: 0.07
   karbitPrefabRadius: 2
-  effectLifetime: 3
-  arenaSize: 20
+  effectLifetime: 3.5
+  arenaSize: 12

@@ -45,8 +45,8 @@ namespace Sentils.Gameplay
             var mouse = Mouse.current;
             if (mouse == null) return;
 
-            // Mulai tarik
-            if (mouse.leftButton.wasPressedThisFrame)
+            // Mulai tarik (klik di atas panel pilih kelereng tidak dihitung)
+            if (mouse.leftButton.wasPressedThisFrame && !Sentils.UI.MarblePickerUI.PointerOnPicker)
             {
                 isDragging = true;
                 dragStartWorld = ScreenToWorld(mouse.position.ReadValue());
