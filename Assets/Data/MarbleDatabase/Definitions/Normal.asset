@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c55fbe4871acef4fb862292be33aa7f, type: 3}
+  m_Name: Normal
+  m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.MarbleDefinition
+  Type: 0
+  Name: Kelereng Default (Polos)
+  Rarity: 0
+  Price: 0
+  Description: 'Kelereng standar tanpa efek pasif (komposisi awal: 5 buah di dalam
+    karung).'
+  UseTint: 0
+  Tint: {r: 0.88, g: 0.86, b: 0.8, a: 1}
+  UseSkin: 1
+  SkinResourcePath: 
+  Mass: 1
+  Bounce: 1
+  Drag: 1
+  AimLineMultiplier: 1
+  BonusChipsOnTargetHit: 0
+  DirectHitChips: 0
+  DirectHitRequiresCleanPath: 0
+  BonusMultPerWallBounce: 0
+  BonusMultPerPierce: 0
+  BonusChipsPerKnockout: 0
+  BonusCoinsPerKnockout: 0
+  KarbitRadius: 2
+  KarbitForce: 8
+  RetakChildCount: 2
+  RetakChildScale: 0.6
+  RetakSpreadAngle: 25
+  RetakSplitSpeedMultiplier: 0.8
+  MagnetRadius: 1.8
+  MagnetPull: 5
+  HantuMaxPierce: 2
+  IgnoresWind: 0
+  SuppressDefaultHitVfx: 0

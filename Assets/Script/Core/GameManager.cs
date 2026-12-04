@@ -107,13 +107,16 @@ namespace Sentils.Gameplay
                     TargetsRemaining = Mathf.Max(0, TargetsRemaining - 1);
                     ScoreChips += 10;
                     ScoreMult += 1;
-                    // [JENIS KELERENG] Sultan: tiap target keluar -> +40 Chips dan +$1
-                    if (MarbleAbility.CurrentShotType == MarbleType.Sultan)
-                    {
-                        ScoreChips += 40;
-                        Coins += 1;
-                    }
+                    // [JENIS KELERENG] Sultan: bonus Chips & koin per target keluar, diambil dari aset
+                    var bonus = MarbleDatabase.Get(ShotMarble.CurrentShotType);
+                    if (bonus.BonusChipsPerKnockout != 0) ScoreChips += bonus.BonusChipsPerKnockout;
+                    if (bonus.BonusCoinsPerKnockout != 0) Coins += bonus.BonusCoinsPerKnockout;
                     Debug.Log($"[Prototype] Knockout! {marble.name}. Targets left: {TargetsRemaining}. Score: {ScoreChips} x {ScoreMult}");
+                    marble.BeginDespawn();   // bola keluar arena hilang setelah skor dicatat
+                }
+                else if (marble.IsKnockedOut)
+                {
+                    marble.BeginDespawn();   // sisa bola dari tembakan sebelumnya
                 }
             }
 

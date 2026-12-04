@@ -36,30 +36,63 @@ namespace Sentils.UI
         Gameplay.MarbleType shown = (Gameplay.MarbleType)(-1);
         int hovered = -1;
 
-        RectTransform root;
-        CanvasGroup group;
-        Image[] frames;
-        RectTransform[] cards;
-        TMP_Text infoTitle, infoBody;
+        [SerializeField] RectTransform root;
+        [SerializeField] CanvasGroup group;
+        [SerializeField] Image[] frames;
+        [SerializeField] RectTransform[] cards;
+        [SerializeField] TMP_Text infoTitle, infoBody;
 
-        Sprite round, box;
+        [Tooltip("Sprite aset dipakai supaya UI yang di-bake ke scene tetap muncul setelah reload.")]
+        public Sprite round, box;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
         {
-            var slingshot = FindFirstObjectByType<Gameplay.SlingshotController>();
-            if (slingshot == null || FindFirstObjectByType<MarblePickerUI>() != null) return;
+            var slingshot = FindAnyObjectByType<Gameplay.SlingshotController>();
+            if (slingshot == null || FindAnyObjectByType<MarblePickerUI>() != null) return;
 
             var go = new GameObject("MarblePicker_Canvas");
             go.AddComponent<MarblePickerUI>().Build(slingshot);
+        }
+
+        void Awake()
+        {
+            instance = this;
+            if (slingshot == null) slingshot = FindAnyObjectByType<Gameplay.SlingshotController>();
+            WireButtons();
+            Refresh();
+        }
+
+        // onClick.AddListener tidak ikut tersimpan saat scene disave, jadi pasang ulang
+        // listener tombol untuk UI yang sudah di-bake dari Editor.
+        void WireButtons()
+        {
+            if (frames == null) return;
+            int count = Mathf.Min(frames.Length, System.Enum.GetValues(typeof(Gameplay.MarbleType)).Length);
+            for (int i = 0; i < count; i++)
+            {
+                var button = frames[i] != null ? frames[i].GetComponent<Button>() : null;
+                if (button == null) continue;
+                int index = i;
+                button.onClick.RemoveAllListeners();
+                button.onClick.AddListener(() => Pick((Gameplay.MarbleType)index));
+            }
+        }
+
+        // Dipanggil dari Editor untuk membuat UI langsung di scene (tanpa masuk Play).
+        public void BakeInEditor(Gameplay.SlingshotController target)
+        {
+            if (round == null) round = MakeSprite(64, 32f, false);
+            if (box == null) box = MakeSprite(32, 10f, true);
+            Build(target);
         }
 
         void Build(Gameplay.SlingshotController target)
         {
             instance = this;
             slingshot = target;
-            round = MakeSprite(64, 32f, false);
-            box = MakeSprite(32, 10f, true);
+            if (round == null) round = MakeSprite(64, 32f, false);
+            if (box == null) box = MakeSprite(32, 10f, true);
 
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -116,7 +149,7 @@ namespace Sentils.UI
             Stretch(fill.rectTransform, 4f, 4f, 4f, 4f);
 
             // Kelereng: lingkaran warna jenis + garis tepi gelap (Hantu hampir putih)
-            Color tint = stats.Tint ?? new Color(0.88f, 0.86f, 0.80f);
+            Color tint = stats.UseTint ? stats.Tint : new Color(0.88f, 0.86f, 0.80f);
             var edge = NewImage("Tepi", fill.transform, round, Ink);
             edge.raycastTarget = false;
             Place(edge.rectTransform, 0f, -8f, 52f, 52f, new Vector2(0.5f, 0.5f));
@@ -184,7 +217,7 @@ namespace Sentils.UI
         // Warnai kartu terpilih dan isi keterangan
         void Refresh()
         {
-            shown = slingshot.SelectedType;
+            shown = slingshot != null ? slingshot.SelectedType : Gameplay.MarbleType.Default;
             for (int i = 0; i < frames.Length; i++)
             {
                 bool selected = i == (int)shown;

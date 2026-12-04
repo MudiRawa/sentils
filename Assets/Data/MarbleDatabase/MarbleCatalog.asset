@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09ce7b21fcd765b479455146fb2aeed5, type: 3}
+  m_Name: MarbleCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.MarbleCatalog
+  Definitions:
+  - {fileID: 11400000, guid: 832b3a8fc7c6b0f4ab0caf187b413c3f, type: 2}
+  - {fileID: 11400000, guid: a0b0947335e64d549be6cc060d9d976c, type: 2}
+  - {fileID: 11400000, guid: 4df7e765c2c2f13499932c2aa2c6f8cd, type: 2}
+  - {fileID: 11400000, guid: 9d25fa416be993c40b1b124f4ebd5c32, type: 2}
+  - {fileID: 11400000, guid: cfb18905597dec14e9bfdb286ac61543, type: 2}
+  - {fileID: 11400000, guid: 20dd42a8960092442bb6559a6b6d6d31, type: 2}
+  - {fileID: 11400000, guid: 28240af9234c99841a446a505d5426e6, type: 2}
+  - {fileID: 11400000, guid: a80bcff7cdcd88f43af1813380ecdf32, type: 2}
+  - {fileID: 11400000, guid: 9fed109f5a99e1147bc631e354897945, type: 2}

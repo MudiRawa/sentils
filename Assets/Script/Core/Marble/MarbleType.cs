@@ -1,7 +1,7 @@
 namespace Sentils.Gameplay
 {
     // Jenis kelereng tembak. Urutan sama dengan sheet GDD; Default harus tetap 0.
-    // Stat ada di MarbleData.cs, perilaku di MarbleAbility.cs. Tombol 1-9 di Editor memilih jenis.
+    // Stat ada di MarbleDefinition (ScriptableObject), perilaku tembakan di ShotMarble.cs.
     public enum MarbleType
     {
         Default,     // polos

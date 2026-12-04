@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c55fbe4871acef4fb862292be33aa7f, type: 3}
+  m_Name: BolaBekel
+  m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.MarbleDefinition
+  Type: 2
+  Name: Bola Bekel
+  Rarity: 1
+  Price: 3
+  Description: Memantul sangat liar di dinding; memberi +2 Mult setiap memantul dinding
+    luar.
+  ModelPrefab: {fileID: 919132149155446097, guid: 0dbbd4902f2372d4e9cab61a1c6198af, type: 3}
+  ModelScale: 1
+  UseTint: 1
+  Tint: {r: 0.35, g: 0.85, b: 0.3, a: 1}
+  Mass: 0.8
+  Bounce: 1.8
+  Drag: 0.85
+  AimLineMultiplier: 1
+  BonusChipsOnTargetHit: 0
+  DirectHitChips: 0
+  DirectHitRequiresCleanPath: 0
+  BonusMultPerWallBounce: 2
+  BonusMultPerPierce: 0
+  BonusChipsPerKnockout: 0
+  BonusCoinsPerKnockout: 0
+  KarbitRadius: 2
+  KarbitForce: 8
+  RetakChildCount: 2
+  RetakChildScale: 0.6
+  RetakSpreadAngle: 25
+  RetakSplitSpeedMultiplier: 0.8
+  MagnetRadius: 1.8
+  MagnetPull: 5
+  HantuMaxPierce: 2
+  IgnoresWind: 0
+  SuppressDefaultHitVfx: 0

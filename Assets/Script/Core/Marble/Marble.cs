@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Sentils.VFXJuice;
 using UnityEngine;
@@ -5,13 +6,16 @@ using UnityEngine;
 namespace Sentils.Gameplay
 {
     // Ada di SEMUA kelereng (target dan tembak): penanda, daftar kelereng, dan efek umum
-    // (pantul dinding, benturan, target jatuh). Perilaku khusus tiap jenis ada di MarbleAbility.cs.
+    // (pantul dinding, benturan, target jatuh). Perilaku kelereng tembak ada di ShotMarble.cs.
     public class Marble : MonoBehaviour
     {
         public bool IsTarget;
         public bool IsKnockedOut;
 
-        // Diisi MarbleAbility
+        [Header("Hilang setelah keluar")]
+        public float DespawnDelay = 0.8f;   // jeda setelah skor dihitung lalu bola hilang
+
+        // Diisi oleh sistem lama; tidak dipakai kelereng tembak baru
         public bool IgnoresWind;            // true = kebal angin (Mata Kucing)
         public bool SuppressDefaultHitVfx;  // true = efek benturan biasa dimatikan (Gotri Besi)
 
@@ -21,8 +25,23 @@ namespace Sentils.Gameplay
 
         const float MinImpactSpeed = 1.5f;   // benturan lebih pelan tidak diberi efek
         bool _outsideFxPlayed;
+        bool _despawning;
 
         void Awake() { Body = GetComponent<Rigidbody>(); }
+
+        // Dipanggil GameManager SETELAH skor knockout dihitung, supaya skor tidak hilang.
+        public void BeginDespawn()
+        {
+            if (_despawning) return;
+            _despawning = true;
+            StartCoroutine(DespawnRoutine());
+        }
+
+        IEnumerator DespawnRoutine()
+        {
+            yield return new WaitForSeconds(Mathf.Max(0.05f, DespawnDelay));
+            Destroy(gameObject);
+        }
 
         // Pengaman: kelereng yang tembus lantai di dalam arena dikembalikan ke atas lantai
         void FixedUpdate()
@@ -75,7 +94,7 @@ namespace Sentils.Gameplay
             Vector3 edge = gm.Arena.Center + dir * gm.Arena.Radius + Vector3.up * 0.5f;
 
             VFXDirector.PlayTargetKnockout(edge);
-            if (MarbleAbility.CurrentShotType == MarbleType.Sultan)
+            if (ShotMarble.CurrentShotType == MarbleType.Sultan)
                 VFXDirector.PlaySultanKnockout(edge);   // semburan koin
         }
 
@@ -101,7 +120,8 @@ namespace Sentils.Gameplay
 
             // Dua kelereng = dua panggilan, hanya ID yang lebih besar memainkan efek
             if (GetInstanceID() < other.GetInstanceID()) return;
-            if (SuppressDefaultHitVfx || other.SuppressDefaultHitVfx) return;
+            var shot = other.GetComponent<ShotMarble>();
+            if (SuppressDefaultHitVfx || (shot != null && shot.SuppressDefaultHitVfx)) return;
 
             VFXDirector.PlayMarbleHit(cp.point, speed);
         }
