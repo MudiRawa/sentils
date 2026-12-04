@@ -18,7 +18,7 @@ MonoBehaviour:
   Price: 7
   Description: Menembus kelereng target pertama dan kedua tanpa kehilangan momentum
     kecepatan, sekaligus memberi +3 Mult per kelereng yang ditembus.
-  ModelPrefab: {fileID: 919132149155446097, guid: 0b0e319a1acde57428c142571fe69e94, type: 3}
+  ModelPrefab: {fileID: 1717034141871515422, guid: 3234a77701786834a9063037407cbcaa, type: 3}
   ModelScale: 1
   UseTint: 1
   Tint: {r: 0.93, g: 0.96, b: 1, a: 1}

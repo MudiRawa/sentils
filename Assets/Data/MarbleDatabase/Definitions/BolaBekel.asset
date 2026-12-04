@@ -18,7 +18,7 @@ MonoBehaviour:
   Price: 3
   Description: Memantul sangat liar di dinding; memberi +2 Mult setiap memantul dinding
     luar.
-  ModelPrefab: {fileID: 919132149155446097, guid: 0dbbd4902f2372d4e9cab61a1c6198af, type: 3}
+  ModelPrefab: {fileID: 435175009624773788, guid: 3979c6bf264236d46ba745d57f99eee8, type: 3}
   ModelScale: 1
   UseTint: 1
   Tint: {r: 0.35, g: 0.85, b: 0.3, a: 1}

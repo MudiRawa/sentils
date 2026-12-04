@@ -18,10 +18,10 @@ MonoBehaviour:
   Price: 4
   Description: Kebal terhadap angin/gesekan lantai arena dan menggandakan panjang
     garis bidik; +50 Chips jika langsung mengenai target tanpa pantulan dinding.
+  ModelPrefab: {fileID: 8549111295645172298, guid: 292618a481c848c409c053c943fef6e6, type: 3}
+  ModelScale: 1
   UseTint: 1
   Tint: {r: 0.15, g: 0.85, b: 0.9, a: 1}
-  UseSkin: 1
-  SkinResourcePath: 
   Mass: 1
   Bounce: 1
   Drag: 0.5

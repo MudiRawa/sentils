@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6c55fbe4871acef4fb862292be33aa7f, type: 3}
-  m_Name: Normal
+  m_Name: Default
   m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.MarbleDefinition
   Type: 0
   Name: Kelereng Default (Polos)
@@ -18,10 +18,10 @@ MonoBehaviour:
   Price: 0
   Description: 'Kelereng standar tanpa efek pasif (komposisi awal: 5 buah di dalam
     karung).'
+  ModelPrefab: {fileID: 5027294454190357221, guid: 8a90cca6895d2f441840ba996a736545, type: 3}
+  ModelScale: 1
   UseTint: 0
   Tint: {r: 0.88, g: 0.86, b: 0.8, a: 1}
-  UseSkin: 1
-  SkinResourcePath: 
   Mass: 1
   Bounce: 1
   Drag: 1

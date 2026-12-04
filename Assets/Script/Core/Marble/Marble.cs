@@ -26,8 +26,14 @@ namespace Sentils.Gameplay
         const float MinImpactSpeed = 1.5f;   // benturan lebih pelan tidak diberi efek
         bool _outsideFxPlayed;
         bool _despawning;
+        bool _grounded;
 
-        void Awake() { Body = GetComponent<Rigidbody>(); }
+        void Awake()
+        {
+            Body = GetComponent<Rigidbody>();
+            // Fisika pasir: gesekan tinggi + hambatan guling supaya kelereng tidak meluncur terus-menerus.
+            MarblePhysics.Apply(Body, GetComponent<SphereCollider>());
+        }
 
         // Dipanggil GameManager SETELAH skor knockout dihitung, supaya skor tidak hilang.
         public void BeginDespawn()
@@ -46,6 +52,9 @@ namespace Sentils.Gameplay
         // Pengaman: kelereng yang tembus lantai di dalam arena dikembalikan ke atas lantai
         void FixedUpdate()
         {
+            // Hambatan guling ala pasir supaya kelereng tidak menggelinding terus menerus.
+            MarblePhysics.ApplyRollingResistance(Body, _grounded);
+
             var gm = GameManager.Instance;
             if (gm == null || gm.Arena == null || Body == null) return;
 
@@ -73,8 +82,13 @@ namespace Sentils.Gameplay
 
         void OnCollisionStay(Collision c)
         {
-            if (c.GetContact(0).normal.y > 0.7f) KillHop();
+            if (c.GetContact(0).normal.y > 0.7f)
+            {
+                _grounded = true;
+                KillHop();
+            }
         }
+        void OnCollisionExit(Collision c) { _grounded = false; }
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }
 

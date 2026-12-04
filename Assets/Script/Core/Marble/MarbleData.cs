@@ -42,7 +42,10 @@ namespace Sentils.Gameplay
         {
             float expected = BaseBounciness * Get(type).Bounce;
             if (Materials.TryGetValue(type, out var material) && material != null &&
-                Mathf.Approximately(material.bounciness, expected))
+                Mathf.Approximately(material.bounciness, expected) &&
+                Mathf.Approximately(material.staticFriction, MarblePhysics.MarbleStaticFriction) &&
+                Mathf.Approximately(material.dynamicFriction, MarblePhysics.MarbleDynamicFriction) &&
+                material.frictionCombine == PhysicsMaterialCombine.Maximum)
                 return material;
 
             if (material != null)
@@ -53,10 +56,15 @@ namespace Sentils.Gameplay
 
             // Material fisika dibuat sekali lalu dipakai ulang.
             // bounceCombine Maximum: pantulan kelereng yang menang, bukan dirata-rata dengan lantai (0).
+            // Gesekan tinggi + frictionCombine Maximum: kelereng tidak licin, alas (pasir) juga menggigit;
+            // kelereng tidak meluncur terus-menerus. Bounce TIDAK diubah.
             material = new PhysicsMaterial("Marble_" + type)
             {
                 bounciness = expected,
-                bounceCombine = PhysicsMaterialCombine.Maximum
+                bounceCombine = PhysicsMaterialCombine.Maximum,
+                staticFriction = MarblePhysics.MarbleStaticFriction,
+                dynamicFriction = MarblePhysics.MarbleDynamicFriction,
+                frictionCombine = PhysicsMaterialCombine.Maximum
             };
             Materials[type] = material;
             return material;

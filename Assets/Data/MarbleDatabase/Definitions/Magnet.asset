@@ -18,7 +18,7 @@ MonoBehaviour:
   Price: 6
   Description: Memiliki medan tarik lemah saat menggelinding; menarik kelereng target
     di dekatnya agar ikut terseret keluar lingkaran.
-  ModelPrefab: {fileID: 919132149155446097, guid: 97def17f81fb6224da41534cead4695f, type: 3}
+  ModelPrefab: {fileID: 1141670856440692058, guid: c661403e7c550794880af1ab9f469c0d, type: 3}
   ModelScale: 1
   UseTint: 1
   Tint: {r: 0.65, g: 0.3, b: 0.95, a: 1}

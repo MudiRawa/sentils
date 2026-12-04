@@ -14,7 +14,6 @@ namespace Sentils.Gameplay
     [RequireComponent(typeof(Rigidbody), typeof(SphereCollider))]
     public class ShotMarble : MonoBehaviour
     {
-        const float BaseAngularDamping = 0.05f;   // nilai bawaan template lama
         const float ColliderRadius = 0.5f;        // diameter kelereng = 1 meter
         const float StopSpeed = 0.2f;
         const float StopTime = 0.6f;
@@ -45,7 +44,7 @@ namespace Sentils.Gameplay
         Rigidbody _rb;
         SphereCollider _col;
         Vector3 _lastVelocity;
-        bool _firstImpactDone, _sniperPaid, _stopped, _hasMoved, _despawning, _insideArena;
+        bool _firstImpactDone, _sniperPaid, _stopped, _hasMoved, _despawning, _insideArena, _grounded;
         float _age;
         int _wallBounces, _pierced;
         GameObject _aura, _beam;
@@ -68,8 +67,9 @@ namespace Sentils.Gameplay
 
             var rb = go.AddComponent<Rigidbody>();
             rb.mass = def.Mass * massMultiplier;
-            rb.linearDamping = 0f;
-            rb.angularDamping = BaseAngularDamping * def.Drag;
+            // Fisika pasir: hambatan + gesekan tinggi + hambatan guling supaya tidak meluncur terus.
+            rb.linearDamping = MarblePhysics.LinearDamping;
+            rb.angularDamping = MarblePhysics.AngularDamping * def.Drag;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             rb.linearVelocity = velocity;
 
@@ -194,6 +194,9 @@ namespace Sentils.Gameplay
             _lastVelocity = _rb.linearVelocity;
             float speed = _lastVelocity.magnitude;
 
+            // Hambatan guling ala pasir supaya kelereng tidak menggelinding terus menerus.
+            MarblePhysics.ApplyRollingResistance(_rb, _grounded);
+
             if (speed > StopSpeed)
             {
                 _hasMoved = true;
@@ -247,6 +250,7 @@ namespace Sentils.Gameplay
         {
             if (c.GetContact(0).normal.y > 0.7f)
             {
+                _grounded = true;
                 var v = _rb.linearVelocity;
                 if (v.y > 0f)
                 {
@@ -254,6 +258,12 @@ namespace Sentils.Gameplay
                     _rb.linearVelocity = v;
                 }
             }
+        }
+
+        void OnCollisionExit(Collision c)
+        {
+            // OnCollisionStay menyetel ulang _grounded tiap frame selama masih menyentuh alas.
+            _grounded = false;
         }
 
         void OnCollisionEnter(Collision c)

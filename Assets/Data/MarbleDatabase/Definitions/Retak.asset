@@ -18,7 +18,7 @@ MonoBehaviour:
   Price: 5
   Description: Pada benturan pertama, kelereng membelah menjadi 2 kelereng kecil
     yang ikut memukul target lain.
-  ModelPrefab: {fileID: 919132149155446097, guid: 708ab6ef9e675bd40908c1bd33c8e971, type: 3}
+  ModelPrefab: {fileID: 8809174431484204362, guid: bc57d66b67fa6994da9380579466294e, type: 3}
   ModelScale: 1
   UseTint: 1
   Tint: {r: 1, g: 0.55, b: 0.75, a: 1}

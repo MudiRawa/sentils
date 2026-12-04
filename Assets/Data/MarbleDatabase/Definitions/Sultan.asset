@@ -18,7 +18,7 @@ MonoBehaviour:
   Price: 8
   Description: Memberikan +40 Chips dan menghasilkan +$1 Koin untuk setiap kelereng
     target yang keluar lingkaran dalam tembakan ini.
-  ModelPrefab: {fileID: 919132149155446097, guid: 8a9fe436330433b4082661498168e69f, type: 3}
+  ModelPrefab: {fileID: 7532263989339762638, guid: 8fb749ee0c1af2d4293ecc4aea660873, type: 3}
   ModelScale: 1
   UseTint: 1
   Tint: {r: 1, g: 0.8, b: 0.15, a: 1}

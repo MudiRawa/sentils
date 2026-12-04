@@ -18,7 +18,7 @@ MonoBehaviour:
   Price: 5
   Description: Memicu gelombang ledakan radius kecil pada benturan pertama, mementalkan
     semua kelereng di sekitarnya.
-  ModelPrefab: {fileID: 919132149155446097, guid: 39e6238b1550e6343a123fc8fbee03ea, type: 3}
+  ModelPrefab: {fileID: 4596635711631014869, guid: 6a2cb7d05cd24a44cbeaba37a7dc8a20, type: 3}
   ModelScale: 1
   UseTint: 1
   Tint: {r: 1, g: 0.5, b: 0.1, a: 1}

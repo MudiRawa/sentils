@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System.Collections;
 
 namespace Sentils.Gameplay
@@ -23,6 +24,12 @@ namespace Sentils.Gameplay
         public int ScoreMult = 1;
         public int TargetsRemaining;
 
+        // Status hasil level
+        public bool IsLevelComplete;       // true saat skor total mencapai target skor
+        public bool IsGameOver;            // true saat tembakan habis sebelum target tercapai
+        public bool AllLevelsComplete;     // true saat level terakhir berhasil diselesaikan
+        public float NextLevelDelay = 1.5f; // jeda sebentar sebelum lanjut ke level berikutnya
+
         // Data level
         public int TargetScore = 100;      // skor yang harus dicapai
         public int Coins = 4;
@@ -34,6 +41,10 @@ namespace Sentils.Gameplay
         private Coroutine settleRoutine;
         public bool IsSettling;            // true saat menunggu kelereng berhenti (menembak diblokir)
 
+        // Persistensi antar reload scene saat lanjut level (static agar selamat dari scene reload)
+        private static int pendingLevel = -1;   // level yang akan dipakai di Start (-1 = pakai nilai scene)
+        private static int pendingCoins = -1;   // koin yang dibawa ke level berikutnya (-1 = pakai nilai scene)
+
         void Awake()
         {
             Instance = this;
@@ -41,11 +52,22 @@ namespace Sentils.Gameplay
 
         void Start()
         {
+            // Level & koin dari pendaratan sebelumnya (saat lanjut level / reload scene)
+            if (pendingLevel > 0) { Level = pendingLevel; pendingLevel = -1; }
+            if (pendingCoins >= 0) { Coins = pendingCoins; pendingCoins = -1; }
+            Level = Mathf.Clamp(Level, 1, Mathf.Max(1, MaxLevel));
+
             ShotsLeft = MaxShots;
+            ScoreChips = 0;
+            ScoreMult = 1;
+            IsLevelComplete = false;
+            IsGameOver = false;
+            AllLevelsComplete = false;
+            IsSettling = false;
             TargetsRemaining = CountTargets();
             if (Slingshot != null)
                 Slingshot.OnShotFired += HandleShotFired;
-            Debug.Log($"[Prototype] Targets: {TargetsRemaining}, Shots: {ShotsLeft}");
+            Debug.Log($"[Prototype] Level {Level}/{MaxLevel} - Target score: {TargetScore}, Targets: {TargetsRemaining}, Shots: {ShotsLeft}");
         }
 
         void OnDestroy()
@@ -68,6 +90,7 @@ namespace Sentils.Gameplay
         // Dipanggil SlingshotController tiap menembak: kurangi tembakan, mulai hitung skor
         void HandleShotFired()
         {
+            if (IsLevelComplete || IsGameOver) return;   // level sudah selesai, abaikan tembakan
             ShotsLeft = Mathf.Max(0, ShotsLeft - 1);
             Debug.Log($"[Prototype] Shot fired. Shots left: {ShotsLeft}");
             if (settleRoutine != null) StopCoroutine(settleRoutine);
@@ -76,6 +99,7 @@ namespace Sentils.Gameplay
 
         IEnumerator SettleAndScore()
         {
+            if (IsLevelComplete || IsGameOver) yield break;   // jangan hitung ulang setelah selesai
             IsSettling = true;
             yield return new WaitForSeconds(0.3f);
 
@@ -120,17 +144,63 @@ namespace Sentils.Gameplay
                 }
             }
 
-            // 4. Menang (target habis, bonus koin 4 + sisa tembakan) atau kalah (tembakan habis)
-            if (TargetsRemaining <= 0)
+            // 4. Menang jika skor total (Chips x Mult) mencapai target skor; kalah jika tembakan habis
+            int finalScore = ScoreChips * ScoreMult;
+            if (finalScore >= TargetScore)
             {
-                Coins += 4 + ShotsLeft;
-                Debug.Log($"[Prototype] LEVEL CLEAR! Final score: {ScoreChips * ScoreMult}. Coins: {Coins}");
+                WinLevel(finalScore);   // set IsSettling=true: blokir tembakan selama jeda lanjut level
+                // jangan reset IsSettling
             }
-            else if (ShotsLeft <= 0)
+            else
             {
-                Debug.Log($"[Prototype] GAME OVER. Targets left: {TargetsRemaining}. Score: {ScoreChips * ScoreMult}");
+                if (ShotsLeft <= 0)
+                {
+                    IsGameOver = true;
+                    Debug.Log($"[Prototype] GAME OVER. Targets left: {TargetsRemaining}. Score: {finalScore} / {TargetScore}");
+                }
+                IsSettling = false;
             }
-            IsSettling = false;
+        }
+
+        // Target skor terpenuhi: catat menang, beri bonus koin, lanjut ke level berikutnya
+        void WinLevel(int finalScore)
+        {
+            if (IsLevelComplete) return;
+            IsLevelComplete = true;
+            IsSettling = true;             // blokir tembakan baru
+            Coins += 4 + ShotsLeft;        // bonus koin menang + sisa tembakan
+            Debug.Log($"[Prototype] LEVEL CLEAR! Score {finalScore} >= Target {TargetScore}. Level {Level}. Coins: {Coins}");
+
+            if (Level >= MaxLevel)
+            {
+                AllLevelsComplete = true;
+                Debug.Log($"[Prototype] ALL LEVELS COMPLETE! Level {Level}/{MaxLevel}.");
+                return;                    // level terakhir: tidak ada level berikutnya
+            }
+
+            // Lanjut ke level berikutnya setelah jeda singkat
+            StartCoroutine(AdvanceAfterDelay());
+        }
+
+        IEnumerator AdvanceAfterDelay()
+        {
+            yield return new WaitForSeconds(NextLevelDelay);
+            GoToNextLevel();
+        }
+
+        // Naik ke level berikutnya: simpan progres lalu muat ulang scene (memulihkan target & reset arena)
+        public void GoToNextLevel()
+        {
+            int nextLevel = Mathf.Clamp(Level + 1, 1, Mathf.Max(1, MaxLevel));
+            pendingLevel = nextLevel;
+            pendingCoins = Coins;
+
+            var scene = SceneManager.GetActiveScene();
+            Debug.Log($"[Prototype] Lanjut ke level {nextLevel}.");
+            if (scene.buildIndex >= 0)
+                SceneManager.LoadScene(scene.buildIndex);
+            else
+                SceneManager.LoadScene(scene.name);
         }
     }
 }
