@@ -52,6 +52,7 @@ MonoBehaviour:
   hantuPierce: {fileID: 7196428556723206895, guid: de7914e056293934497f8f28975696f6, type: 3}
   gotriHeavyHit: {fileID: 975288819282871749, guid: 11c8806255fdc1e4f924814f3595b9bd, type: 3}
   sultanKnockout: {fileID: 173817242589269122, guid: 11ebc6c933372f448b1ec02047abb84a, type: 3}
+  bekelBoing: {fileID: 5606323331158284103, guid: 7839e885c9100774bb5940ea0028769a, type: 3}
   auraSultan: {fileID: 2323586181105337731, guid: ea46bd01070d0c04696dd523598cbef2, type: 3}
   auraHantu: {fileID: 7675967728664246487, guid: 0bb9f564858c2ac4fadee1d5298c1c3d, type: 3}
   auraMagnet: {fileID: 7757281049475794613, guid: f71ff2f648de2e04ab5f79a895862167, type: 3}

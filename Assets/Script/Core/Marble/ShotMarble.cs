@@ -279,7 +279,11 @@ namespace Sentils.Gameplay
             if (isWall)
             {
                 _wallBounces++;
-                if (Type == MarbleType.BolaBekel) AddMult(_def.BonusMultPerWallBounce);
+                if (Type == MarbleType.BolaBekel)
+                {
+                    AddMult(_def.BonusMultPerWallBounce);
+                    VFXDirector.PlayBekelBoing(cp.point, cp.normal, c.relativeVelocity.magnitude);   // Bola Bekel -> mantul -> efek boing
+                }
             }
 
             if (hitTarget)

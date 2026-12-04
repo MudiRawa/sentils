@@ -26,6 +26,7 @@ namespace Sentils.VFXJuice
     ///   Retak (Belah): split          -> PlayRetakSplit(position, direction)
     ///   Hantu: IgnoreCollision        -> PlayHantuPierce(position)
     ///   Gotri Besi: tabrakan          -> PlayGotriHeavyHit(position, impactSpeed)
+    ///   Bola Bekel: mantul dinding    -> PlayBekelBoing(position, normal, speed)
     ///   Boss Angin Puting Beliung     -> StartAnginPutingBeliung(windVector) / StopAnginPutingBeliung()
     /// </summary>
     public sealed class VFXDirector : MonoBehaviour
@@ -42,6 +43,7 @@ namespace Sentils.VFXJuice
         [SerializeField] GameObject hantuPierce;
         [SerializeField] GameObject gotriHeavyHit;
         [SerializeField] GameObject sultanKnockout;
+        [SerializeField] GameObject bekelBoing;   // Bola Bekel mantul dinding
 
         [Header("Aura kelereng")]
         [SerializeField] GameObject auraSultan;
@@ -144,6 +146,15 @@ namespace Sentils.VFXJuice
             Shake(0.9f);
             ScreenFlash(Color.white, 0.5f);
             HitStop(0.6f);
+        }
+
+        // Bola Bekel mantul dinding -> cincin hijau "boing"
+        public static void PlayBekelBoing(Vector3 position, Vector3 normal, float speed)
+        {
+            if (!Ready) return;
+            if (normal.sqrMagnitude < 1e-4f) normal = Vector3.up;
+            Spawn(_instance.bekelBoing, position, Quaternion.LookRotation(normal), Scale(speed));
+            if (speed > 6f) Shake(0.25f);
         }
 
         public static void PlaySultanKnockout(Vector3 position)

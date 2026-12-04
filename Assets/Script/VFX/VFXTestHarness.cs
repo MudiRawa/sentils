@@ -13,7 +13,7 @@ namespace Sentils.VFXJuice
 
         Camera _cam;
         Transform _dummy, _target;
-        GameObject _sultanAura, _hantuAura, _magnetAura, _magnetBeam;
+        GameObject _sultanAura, _hantuAura, _magnetAura, _bekelAura, _mataKucingAura, _magnetBeam;
         bool _wind;
 
         void Start()
@@ -70,6 +70,11 @@ namespace Sentils.VFXJuice
             if (kb.qKey.wasPressedThisFrame) VFXDirector.PlaySultanKnockout(p);
             if (kb.wKey.wasPressedThisFrame) Toggle(ref _magnetAura, MarbleAura.Magnet);
 
+            // Bola Bekel & Mata Kucing
+            if (kb.rKey.wasPressedThisFrame) Toggle(ref _bekelAura, MarbleAura.BolaBekel);
+            if (kb.tKey.wasPressedThisFrame) VFXDirector.PlayBekelBoing(p, Vector3.back, Random.Range(3f, 14f));
+            if (kb.yKey.wasPressedThisFrame) Toggle(ref _mataKucingAura, MarbleAura.MataKucing);
+
             if (kb.eKey.wasPressedThisFrame)
             {
                 if (_magnetBeam == null) _magnetBeam = VFXDirector.AttachMagnetBeam(_dummy, _target);
@@ -97,6 +102,8 @@ namespace Sentils.VFXJuice
                 "Mouse ke lantai | 1 Pantul | 2 Benturan | 3 Target Knockout | 4 Ledakan Karbit | 5 Aura Sultan | 6 Aura Hantu | 7 Angin Puting Beliung");
             GUI.Label(new Rect(12, 30, 1000, 24),
                 "8 Retak (Belah) | 9 Hantu menembus | 0 Gotri Besi | Q Sultan Knockout | W Aura Magnet | E Magnet Beam");
+            GUI.Label(new Rect(12, 50, 1000, 24),
+                "R Aura Bola Bekel | T Boing Bola Bekel | Y Aura Mata Kucing");
         }
     }
 }
