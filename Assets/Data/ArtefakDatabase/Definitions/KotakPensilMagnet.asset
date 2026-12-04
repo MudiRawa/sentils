@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bdd751a956bc54ca36eea57b7319a9, type: 3}
+  m_Name: KotakPensilMagnet
+  m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.ArtefakDefinition
+  Type: 14
+  Order: 15
+  Name: Kotak Pensil Magnet
+  Rarity: 2
+  PriceBuy: 9
+  PriceSell: 4
+  TriggerEvent: Passive
+  Effect: Seluruh efek benturan (OnMarbleHit) dari Jimat lain dan Kelereng Spesial
+    terpicu 2 kali lipat.
+  ModelPrefab: {fileID: 919132149155446097, guid: d344858bf1aa87448b2d428cb68b57b7, type: 3}
+  ModelScale: 1
+  UseTint: 1
+  Tint: {r: 1, g: 1, b: 1, a: 1}

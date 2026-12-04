@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bdd751a956bc54ca36eea57b7319a9, type: 3}
+  m_Name: KalengKhongGuan
+  m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.ArtefakDefinition
+  Type: 7
+  Order: 8
+  Name: Kaleng Khong Guan
+  Rarity: 1
+  PriceBuy: 6
+  PriceSell: 3
+  TriggerEvent: OnShotEnd
+  Effect: Menyimpan 50% total Mult dari tembakan yang menghasilkan 0 Knockout untuk
+    ditambahkan ke tembakan berikutnya.
+  ModelPrefab: {fileID: 919132149155446097, guid: a66e60a6b21bcff4bb648d387f61a820, type: 3}
+  ModelScale: 1
+  UseTint: 1
+  Tint: {r: 1, g: 1, b: 1, a: 1}

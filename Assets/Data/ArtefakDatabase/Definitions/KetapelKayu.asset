@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bdd751a956bc54ca36eea57b7319a9, type: 3}
+  m_Name: KetapelKayu
+  m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.ArtefakDefinition
+  Type: 6
+  Order: 7
+  Name: Ketapel Kayu
+  Rarity: 1
+  PriceBuy: 6
+  PriceSell: 3
+  TriggerEvent: OnShotStart
+  Effect: Kecepatan tembak maksimal naik +25%; memberi +5 Mult jika tembakan dilepas
+    pada kekuatan penuh (Max Power).
+  ModelPrefab: {fileID: 919132149155446097, guid: 44d7f7e2823945b44a4a0a6f5f962413, type: 3}
+  ModelScale: 1
+  UseTint: 1
+  Tint: {r: 1, g: 1, b: 1, a: 1}

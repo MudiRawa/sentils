@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4bdd751a956bc54ca36eea57b7319a9, type: 3}
+  m_Name: TutupBotolLimun
+  m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.ArtefakDefinition
+  Type: 2
+  Order: 3
+  Name: Tutup Botol Limun
+  Rarity: 0
+  PriceBuy: 4
+  PriceSell: 2
+  TriggerEvent: OnFirstKnockout
+  Effect: +50 Chips jika kelereng target pertama keluar lingkaran tanpa Gaco menyentuh
+    dinding terlebih dahulu.
+  ModelPrefab: {fileID: 919132149155446097, guid: 4f1b966d1f294b04b8a6a5fc59a91764, type: 3}
+  ModelScale: 1
+  UseTint: 1
+  Tint: {r: 1, g: 1, b: 1, a: 1}
