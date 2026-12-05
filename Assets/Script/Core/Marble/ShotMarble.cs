@@ -14,7 +14,10 @@ namespace Sentils.Gameplay
     [RequireComponent(typeof(Rigidbody), typeof(SphereCollider))]
     public class ShotMarble : MonoBehaviour
     {
-        const float ColliderRadius = 0.5f;        // diameter kelereng = 1 meter
+        // diameter kelereng = ukuran asli prefab Kelereng Default (0.55 m), sama dengan kelereng target
+        public const float ColliderRadius = 0.275f;
+        // posisi lama dirancang untuk kelereng 1 m (jari 0.5) -> diturunkan supaya tetap menyentuh tanah
+        public const float TurunDariLama = 0.5f - ColliderRadius;
         const float StopSpeed = 0.2f;
         const float StopTime = 0.6f;
 
@@ -58,6 +61,7 @@ namespace Sentils.Gameplay
             var def = MarbleDatabase.Get(type);
 
             var go = new GameObject("Shot_" + type);
+            if (setAsCurrentShot) position.y -= TurunDariLama;   // tembakan dari ketapel: dasar tetap di tanah
             go.transform.position = position;
             go.transform.localScale = Vector3.one * scale;
 
@@ -76,6 +80,13 @@ namespace Sentils.Gameplay
 
             var shot = go.AddComponent<ShotMarble>();
             shot.Setup(type, def, rb, col);
+
+            // varian warna untuk tembakan berikutnya diacak ulang (pecahan Retak ikut warna induknya)
+            if (setAsCurrentShot)
+            {
+                _varian = -1;
+                VarianVersion++;
+            }
 
             // Belahan Retak memanggil Spawn dengan setAsCurrentShot=false supaya
             // bonus Sultan/GameManager tetap mengikuti tembakan utama.
@@ -113,10 +124,11 @@ namespace Sentils.Gameplay
         public static GameObject CreateVisual(MarbleType type, Transform parent)
         {
             var def = MarbleDatabase.Get(type);
+            var model = PilihModel(def);
             GameObject skin;
-            if (def.ModelPrefab != null)
+            if (model != null)
             {
-                skin = Instantiate(def.ModelPrefab, parent);
+                skin = Instantiate(model, parent);
                 skin.name = "Skin";
                 skin.transform.localPosition = Vector3.zero;
                 skin.transform.localRotation = Quaternion.identity;
@@ -145,6 +157,19 @@ namespace Sentils.Gameplay
             return skin;
         }
 
+        // Varian warna: kelereng siap-sentil & kelereng tembak pakai varian yang sama, lalu diacak lagi tiap tembakan
+        static int _varian = -1;
+        public static int VarianVersion { get; private set; }   // dibaca ReadyMarble untuk ganti tampilan
+
+        static GameObject PilihModel(MarbleDefinition def)
+        {
+            var v = def.ModelVariants;
+            if (v == null || v.Length == 0) return def.ModelPrefab;
+            if (_varian < 0 || _varian > v.Length) _varian = Random.Range(0, v.Length + 1);   // 0 = model asli
+            var pilih = _varian == 0 ? def.ModelPrefab : v[_varian - 1];
+            return pilih != null ? pilih : def.ModelPrefab;
+        }
+
         // Samakan ukuran visual dengan collider berapapun skala import FBX-nya.
         static void NormalizeSkin(GameObject skin, Transform parent, MarbleDefinition def)
         {
@@ -163,18 +188,19 @@ namespace Sentils.Gameplay
             skin.transform.localPosition -= offset / parentScale;
         }
 
+        // ukur bola kaca saja (renderer terbesar); ulir warna di FBX letaknya geser
         static Bounds Measure(GameObject go)
         {
-            var renderers = go.GetComponentsInChildren<Renderer>();
-            Bounds bounds = new Bounds(go.transform.position, Vector3.zero);
-            bool first = true;
-            foreach (var r in renderers)
+            Bounds best = new Bounds(go.transform.position, Vector3.zero);
+            float vol = -1f;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
                 if (!r.enabled) continue;
-                if (first) { bounds = r.bounds; first = false; }
-                else bounds.Encapsulate(r.bounds);
+                if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) continue;
+                var s = r.bounds.size; float v = s.x * s.y * s.z;
+                if (v > vol) { vol = v; best = r.bounds; }
             }
-            return bounds;
+            return best;
         }
 
         static Material TintMaterial(Color color)
@@ -244,7 +270,7 @@ namespace Sentils.Gameplay
             flat.y = 0f;
             if (p.y < -0.3f && p.y > -3f && flat.magnitude < gm.Arena.Radius - 0.3f)
             {
-                p.y = 0.5f;
+                p.y = ColliderRadius + 0.05f;
                 transform.position = p;
                 var v = _rb.linearVelocity;
                 v.y = 0f;

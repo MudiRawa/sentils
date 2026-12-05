@@ -23,5 +23,6 @@ MonoBehaviour:
     dinding terlebih dahulu.
   ModelPrefab: {fileID: 919132149155446097, guid: 4f1b966d1f294b04b8a6a5fc59a91764, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: d405920df96f2ac439c13d88080eda84, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

@@ -20,6 +20,8 @@ namespace Sentils.Gameplay
         [Header("Model 3D")]
         [Tooltip("Tarik FBX / prefab kelereng ke sini. Kosong = pakai bola bawaan + Tint.")]
         public GameObject ModelPrefab;
+        [Tooltip("Varian warna (opsional). Tiap tembakan dipilih acak: ModelPrefab atau salah satu varian.")]
+        public GameObject[] ModelVariants;
         [Tooltip("Skala tambahan kalau ukuran FBX belum pas (1 = apa adanya).")]
         public float ModelScale = 1f;
 

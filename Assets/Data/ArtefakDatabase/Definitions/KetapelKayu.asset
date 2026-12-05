@@ -23,5 +23,6 @@ MonoBehaviour:
     pada kekuatan penuh (Max Power).
   ModelPrefab: {fileID: 919132149155446097, guid: 44d7f7e2823945b44a4a0a6f5f962413, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: 29f53024c98a8b94b951137730c07529, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

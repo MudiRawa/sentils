@@ -23,5 +23,6 @@ MonoBehaviour:
     sebesar x1.5 Mult.
   ModelPrefab: {fileID: 919132149155446097, guid: 63bc5052009584d44a2036c44e07c019, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: 0851ce95a085dce4cbc5aca7b26c7eab, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

@@ -161,36 +161,37 @@ namespace Sentils.UI
             InventoryUI.RefreshAll();
             instance.ClearPanel();
 
-            var p = instance.MakePanel("TOKO BOCAH", "Post-Level Cash Out, Shop & Stage Progression");
+            var p = instance.MakePanel("TOKO BOCAH", "Belanja kelereng & jimat sebelum lanjut level");
 
-            instance.statusText = instance.AddText(p, "", 24f, Gold, TextAlignmentOptions.Center,
-                0f, 328f, 1100f, 48f);
+            // koin/tabungan/roll + pesan terakhir (2 baris)
+            instance.statusText = instance.AddText(p, "", 22f, Gold, TextAlignmentOptions.Center,
+                0f, 268f, 1100f, 60f);
             instance.RefreshStatus();
 
             instance.AddText(p, "KELERENG (2 SLOT)", 24f, Teal, TextAlignmentOptions.Center,
-                -350f, 272f, 520f, 40f);
+                -300f, 220f, 520f, 36f);
             instance.AddText(p, "JIMAT (2 SLOT)", 24f, Teal, TextAlignmentOptions.Center,
-                350f, 272f, 520f, 40f);
+                300f, 220f, 520f, 36f);
 
-            instance.AddShopCard(p, PlayerProgress.ShopMarbles[0], true, -350f, 170f);
-            instance.AddShopCard(p, PlayerProgress.ShopMarbles[1], true, -350f, 10f);
-            instance.AddShopCard(p, PlayerProgress.ShopArtifacts[0], false, 350f, 170f);
-            instance.AddShopCard(p, PlayerProgress.ShopArtifacts[1], false, 350f, 10f);
+            instance.AddShopCard(p, 0, PlayerProgress.ShopMarbles[0], -300f, 128f);
+            instance.AddShopCard(p, 1, PlayerProgress.ShopMarbles[1], -300f, -22f);
+            instance.AddShopCard(p, 0, PlayerProgress.ShopArtifacts[0], 300f, 128f);
+            instance.AddShopCard(p, 1, PlayerProgress.ShopArtifacts[1], 300f, -22f);
 
             instance.AddText(p, $"KARUNG ({PlayerProgress.Karung.Count} / {PlayerProgress.KarungSize})",
-                22f, Teal, TextAlignmentOptions.Center, 0f, -105f, 1100f, 40f);
+                22f, Teal, TextAlignmentOptions.Center, 0f, -120f, 1100f, 36f);
             for (int i = 0; i < PlayerProgress.KarungSize; i++)
             {
                 int slot = i;
                 var type = PlayerProgress.Karung[i];
                 instance.AddButton(p, PlayerProgress.MarbleName(type),
                     () => instance.SetStatus($"{PlayerProgress.MarbleName(type)} - {MarbleDatabase.Get(type).Description}"),
-                    -500f + i * 200f, -175f, 180f, 56f, Card);
+                    -500f + i * 200f, -178f, 184f, 60f, Card);
             }
 
             instance.AddText(p, $"RAK JIMAT ({PlayerProgress.Artifacts.Count} / {PlayerProgress.ArtifactSlotCount}) " +
                                 "- klik untuk jual (50%)",
-                22f, Teal, TextAlignmentOptions.Center, 0f, -245f, 1100f, 40f);
+                22f, Teal, TextAlignmentOptions.Center, 0f, -242f, 1100f, 36f);
             for (int i = 0; i < PlayerProgress.ArtifactSlotCount; i++)
             {
                 int slot = i;
@@ -198,77 +199,95 @@ namespace Sentils.UI
                 var label = filled ? PlayerProgress.ArtifactName(PlayerProgress.Artifacts[i]) : "KOSONG";
                 instance.AddButton(p, label,
                     () => instance.SellArtifact(slot),
-                    -405f + i * 270f, -310f, 250f, 58f, filled ? Card : Dim);
+                    -405f + i * 270f, -300f, 250f, 58f, filled ? Card : Dim);
             }
 
             instance.AddButton(p, $"ROLL TOKO (${PlayerProgress.RerollCost})",
-                () => instance.RollShop(), -260f, -395f, 400f, 70f);
+                () => instance.RollShop(), -240f, -385f, 400f, 70f);
             instance.AddButton(p, "LANJUT KE LEVEL", () =>
             {
                 instance.ClearPanel();
                 GameManager.Instance?.ContinueFromShop();
-            }, 300f, -395f, 440f, 70f, Teal);
+            }, 240f, -385f, 400f, 70f, Teal);
         }
 
-        void AddShopCard(Transform parent, MarbleType type, bool isMarble, float x, float y)
+        void AddShopCard(Transform parent, int slot, MarbleType type, float x, float y)
         {
             string name = PlayerProgress.MarbleName(type);
             string effect = MarbleDatabase.Get(type).Description;
             int price = PlayerProgress.MarblePrice(type);
-            AddShopCardBase(parent, name, effect, price, x, y, () => BuyMarble(type));
+            AddShopCardBase(parent, name, effect, price, x, y, PlayerProgress.ShopMarbleSold[slot], () => BuyMarble(slot, type));
         }
 
-        void AddShopCard(Transform parent, ArtefakType type, bool isMarble, float x, float y)
+        void AddShopCard(Transform parent, int slot, ArtefakType type, float x, float y)
         {
             string name = PlayerProgress.ArtifactName(type);
             string effect = PlayerProgress.ArtifactEffect(type);
             int price = PlayerProgress.ArtifactBuyPrice(type);
-            AddShopCardBase(parent, name, effect, price, x, y, () => BuyArtifact(type));
+            AddShopCardBase(parent, name, effect, price, x, y, PlayerProgress.ShopArtifactSold[slot], () => BuyArtifact(slot, type),
+                ArtefakIkon.Get(type));
         }
 
-        void AddShopCardBase(Transform parent, string name, string effect, int price, float x, float y, Action buy)
+        void AddShopCardBase(Transform parent, string name, string effect, int price, float x, float y, bool sold, Action buy, Sprite ikon = null)
         {
             var card = NewRect("Card", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f));
             card.anchoredPosition = new Vector2(x, y);
-            card.sizeDelta = new Vector2(520f, 140f);
+            card.sizeDelta = new Vector2(540f, 140f);
 
             var bg = card.gameObject.AddComponent<Image>();
             bg.sprite = rounded;
+            bg.type = Image.Type.Sliced;   // sudut bulat tidak melar
             bg.color = Card;
 
             var button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = bg;
             button.onClick.AddListener(() => buy?.Invoke());
+            // sudah dibeli -> kartu redup & tidak bisa diklik
+            button.interactable = !sold;
+            if (sold) bg.color = new Color(Card.r, Card.g, Card.b, 0.45f);
 
-            AddText(card, name, 28f, Cream, TextAlignmentOptions.TopLeft, -232f, 40f, 450f, 36f);
-            AddText(card, Truncate(effect, 88), 18f, Dim, TextAlignmentOptions.TopLeft, -232f, -2f, 450f, 54f);
-            AddText(card, $"BELI ${price}", 24f, Gold, TextAlignmentOptions.BottomRight, 232f, -48f, 220f, 34f);
+            // nama (atas kiri) -> efek (tengah) -> harga (bawah kanan), semua di dalam kartu
+            // ada ikon artefak -> ikon di kiri, teks digeser ke kanan
+            float geser = ikon != null ? 60f : 0f;
+            if (ikon != null)
+            {
+                var gambar = ArtefakIkon.Pasang(card, ikon, new Vector2(0f, 0.5f), new Vector2(64f, 0f), new Vector2(105f, 105f));
+                if (sold && gambar != null) gambar.color = new Color(1f, 1f, 1f, 0.45f);
+            }
+            AddText(card, name, 28f, Cream, TextAlignmentOptions.TopLeft, -10f + geser, 40f, 480f - geser * 2f, 36f);
+            AddText(card, Truncate(effect, 88 - (int)(geser * 0.4f)), 18f, Dim, TextAlignmentOptions.TopLeft, -10f + geser, -4f, 480f - geser * 2f, 50f);
+            AddText(card, sold ? "TERJUAL" : $"BELI ${price}", 24f, sold ? Dim : Gold, TextAlignmentOptions.BottomRight, 130f, -46f, 240f, 34f);
         }
 
-        void BuyMarble(MarbleType type)
+        void BuyMarble(int slot, MarbleType type)
         {
+            if (PlayerProgress.ShopMarbleSold[slot]) return;
             int price = PlayerProgress.MarblePrice(type);
-            if (!Spend(price)) return;
-            ShowReplaceMarble(type);
+            if (PlayerProgress.Coins < price) { SetStatus($"Koin tidak cukup (butuh ${price})."); return; }
+            // bayar baru setelah slot karung dipilih (BATAL = tidak bayar)
+            ShowReplaceMarble(slot, type, price);
         }
 
-        void BuyArtifact(ArtefakType type)
+        void BuyArtifact(int slot, ArtefakType type)
         {
+            if (PlayerProgress.ShopArtifactSold[slot]) return;
             int price = PlayerProgress.ArtifactBuyPrice(type);
-            if (!Spend(price)) return;
+            if (PlayerProgress.Coins < price) { SetStatus($"Koin tidak cukup (butuh ${price})."); return; }
 
             if (PlayerProgress.Artifacts.Count < PlayerProgress.ArtifactSlotCount)
             {
+                Spend(price);
+                PlayerProgress.ShopArtifactSold[slot] = true;
                 PlayerProgress.Artifacts.Add(type);
                 SetStatus($"{PlayerProgress.ArtifactName(type)} dipasang di rak.");
                 ShowShop();
                 return;
             }
-            ShowReplaceArtifact(type);
+            ShowReplaceArtifact(slot, type, price);
         }
 
-        void ShowReplaceMarble(MarbleType type)
+        void ShowReplaceMarble(int shopSlot, MarbleType type, int price)
         {
             ClearPanel();
             var p = MakePanel("GANTI KELERENG", "Pilih 1 dari 6 slot karung untuk diganti");
@@ -278,8 +297,11 @@ namespace Sentils.UI
                 AddButton(p, PlayerProgress.MarbleName(PlayerProgress.Karung[i]),
                     () =>
                     {
+                        if (!Spend(price)) { ShowShop(); return; }
+                        PlayerProgress.ShopMarbleSold[shopSlot] = true;
+                        var lama = PlayerProgress.Karung[slot];
                         PlayerProgress.Karung[slot] = type;
-                        SetStatus($"{PlayerProgress.MarbleName(type)} menggantikan slot {slot + 1}.");
+                        SetStatus($"{PlayerProgress.MarbleName(type)} menggantikan {PlayerProgress.MarbleName(lama)} (slot {slot + 1}).");
                         ShowShop();
                     },
                     -500f + i * 200f, 20f, 180f, 64f, Card);
@@ -287,7 +309,7 @@ namespace Sentils.UI
             AddButton(p, "BATAL", ShowShop, 0f, -160f, 300f, 70f, Dim);
         }
 
-        void ShowReplaceArtifact(ArtefakType type)
+        void ShowReplaceArtifact(int shopSlot, ArtefakType type, int price)
         {
             ClearPanel();
             var p = MakePanel("GANTI JIMAT", "Rak penuh (4/4). Pilih jimat yang diganti");
@@ -297,6 +319,8 @@ namespace Sentils.UI
                 AddButton(p, PlayerProgress.ArtifactName(PlayerProgress.Artifacts[i]),
                     () =>
                     {
+                        if (!Spend(price)) { ShowShop(); return; }
+                        PlayerProgress.ShopArtifactSold[shopSlot] = true;
                         PlayerProgress.Artifacts[slot] = type;
                         SetStatus($"{PlayerProgress.ArtifactName(type)} menggantikan slot {slot + 1}.");
                         ShowShop();
@@ -370,16 +394,27 @@ namespace Sentils.UI
 
         Transform MakePanel(string title, string subtitle)
         {
-            var rt = NewRect("Panel_" + title, root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            InventoryUI.Close();          // inventory tidak boleh tembus di belakang panel
+            root.SetAsLastSibling();      // panel selalu di depan HUD
+
+            // latar gelap layar penuh -> HUD di belakang tidak bisa diklik (mis. LIHAT KELERENG saat di toko)
+            var blok = NewRect("Panel_Blocker", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f));
+            blok.offsetMin = blok.offsetMax = Vector2.zero;
+            var blokImg = blok.gameObject.AddComponent<Image>();
+            blokImg.color = new Color(0f, 0f, 0f, 0.55f);
+            blokImg.raycastTarget = true;
+
+            var rt = NewRect("Panel_" + title, blok, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f));
             rt.sizeDelta = new Vector2(1240f, 880f);
             var bg = rt.gameObject.AddComponent<Image>();
             bg.sprite = rounded;
+            bg.type = Image.Type.Sliced;
             bg.color = Ink;
-            panel = rt.gameObject;
+            panel = blok.gameObject;   // ClearPanel menghapus latar + panel sekaligus
 
             AddText(rt, title, 48f, Teal, TextAlignmentOptions.Center, 0f, 370f, 1100f, 70f);
-            AddText(rt, subtitle, 24f, Dim, TextAlignmentOptions.Center, 0f, 310f, 1100f, 44f);
+            AddText(rt, subtitle, 24f, Dim, TextAlignmentOptions.Center, 0f, 318f, 1100f, 40f);
             return rt;
         }
 
@@ -411,6 +446,7 @@ namespace Sentils.UI
 
             var img = rt.gameObject.AddComponent<Image>();
             img.sprite = rounded;
+            img.type = Image.Type.Sliced;
             img.color = color ?? new Color(0.28f, 0.28f, 0.32f, 1f);
 
             var button = rt.gameObject.AddComponent<Button>();

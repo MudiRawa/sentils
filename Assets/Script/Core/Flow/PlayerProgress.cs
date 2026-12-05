@@ -38,6 +38,10 @@ namespace Sentils.Gameplay
         public static readonly MarbleType[] ShopMarbles = new MarbleType[2];
         public static readonly ArtefakType[] ShopArtifacts = new ArtefakType[2];
 
+        // Barang toko yang sudah dibeli -> TERJUAL (tidak bisa dibeli dua kali)
+        public static readonly bool[] ShopMarbleSold = new bool[2];
+        public static readonly bool[] ShopArtifactSold = new bool[2];
+
         static bool initialized;
 
         public static void EnsureInitialized()
@@ -82,13 +86,17 @@ namespace Sentils.Gameplay
         {
             EnsureInitialized();
 
-            var allMarbles = (MarbleType[])Enum.GetValues(typeof(MarbleType));
+            // Kelereng Default (gratis, bawaan) tidak dijual di toko
+            var allMarbles = Array.FindAll((MarbleType[])Enum.GetValues(typeof(MarbleType)), t => t != MarbleType.Default);
             var allArtifacts = (ArtefakType[])Enum.GetValues(typeof(ArtefakType));
 
             ShopMarbles[0] = PickRandom(allMarbles, -1);
             ShopMarbles[1] = PickRandom(allMarbles, (int)ShopMarbles[0]);
             ShopArtifacts[0] = PickRandom(allArtifacts, -1);
             ShopArtifacts[1] = PickRandom(allArtifacts, (int)ShopArtifacts[0]);
+
+            ShopMarbleSold[0] = ShopMarbleSold[1] = false;
+            ShopArtifactSold[0] = ShopArtifactSold[1] = false;
         }
 
         static MarbleType PickRandom(MarbleType[] source, int exclude)
@@ -123,9 +131,9 @@ namespace Sentils.Gameplay
 
         public static int ArtifactSellValue(ArtefakType type)
         {
+            // Harga jual di database sudah 50% harga beli -> pakai langsung (dulu terpotong 2x jadi 25%)
             var def = ArtefakDatabase.Get(type);
-            int basePrice = def.PriceSell > 0 ? def.PriceSell : def.PriceBuy;
-            return Mathf.Max(0, basePrice / 2); // dapat kembali 50% harga jual
+            return Mathf.Max(0, def.PriceSell > 0 ? def.PriceSell : def.PriceBuy / 2);
         }
 
         public static string MarbleName(MarbleType type)

@@ -3,7 +3,12 @@ guid: 00f805a9d8f70e6459e072b78781d4f8
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lingkaran Keramik
+    second: {fileID: 2100000, guid: 54f4765e407cefe418c77b689e7bc7a1, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

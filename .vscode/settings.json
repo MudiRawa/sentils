@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Sentils.slnx",
+    "dotnet.defaultSolution": "sentils.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }

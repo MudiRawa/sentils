@@ -23,5 +23,6 @@ MonoBehaviour:
     dinding.
   ModelPrefab: {fileID: 919132149155446097, guid: 2bf5a0a3b5577d9428c091c680bb701a, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: b8fa4f2203c44814e9f2b8a2c10e90e9, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

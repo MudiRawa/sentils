@@ -23,5 +23,6 @@ MonoBehaviour:
     awal tembakan.
   ModelPrefab: {fileID: 919132149155446097, guid: c17e6df1de88bb64f8c536bece1b284d, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: 6b6339fca3746b2439d6809c61e04523, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

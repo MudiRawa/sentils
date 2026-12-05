@@ -23,5 +23,6 @@ MonoBehaviour:
     karung.
   ModelPrefab: {fileID: 919132149155446097, guid: cda81de31366ef74abcb24c259fa932c, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: 449a2e4bf85c3ce4b90128ea38c8eae7, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

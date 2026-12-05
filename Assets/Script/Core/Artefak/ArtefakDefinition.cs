@@ -33,6 +33,8 @@ namespace Sentils.Gameplay
         public GameObject ModelPrefab;
         [Tooltip("Skala tambahan kalau ukuran FBX belum pas (1 = apa adanya).")]
         [Min(0.01f)] public float ModelScale = 1f;
+        [Tooltip("Gambar ikon di UI (dibuat otomatis: Sentils > Artefak > Buat Ikon Artefak).")]
+        public Sprite Icon;
 
         [Header("Fallback warna (dipakai kalau ModelPrefab kosong)")]
         public bool UseTint = true;

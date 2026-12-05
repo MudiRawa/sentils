@@ -3,7 +3,17 @@ guid: 5a98d73eafce231438fde5ee5aa48e3e
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Air
+    second: {fileID: 2100000, guid: 366ac02ba32d3544e92e87d855327a15, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tanah Basah
+    second: {fileID: 2100000, guid: 247de50b309fd674388f417c2c9cef99, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

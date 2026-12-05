@@ -23,5 +23,6 @@ MonoBehaviour:
     tiap benturan.
   ModelPrefab: {fileID: 919132149155446097, guid: 9275c7f595d586a4f9ff8ce52226f605, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: cc54e965f346fd146a2c22d6c1a9c8e5, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

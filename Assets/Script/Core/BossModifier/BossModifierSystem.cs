@@ -79,6 +79,14 @@ namespace Sentils.Gameplay
 
         public static event Action<BossModifier> OnModifierChanged;
 
+        /// <summary>Model batu penghalang (diisi BossModifierVisual). Kosong -> kubus polos.</summary>
+        public static GameObject ObstaclePrefab;
+        /// <summary>Skala model batu penghalang (FBX aslinya kira-kira 2 m).</summary>
+        public static float ObstacleScale = 0.6f;
+
+        /// <summary>Kunci EditorPrefs untuk memaksa modifier saat testing (hanya di Editor).</summary>
+        public const string DebugPrefKey = "Sentils.PaksaBossModifier";
+
         // ---------------- API utama ----------------
 
         /// <summary>Apakah <paramref name="level"/> level kelipatan 3.</summary>
@@ -101,6 +109,11 @@ namespace Sentils.Gameplay
             }
 
             bool boss = IsBossLevelFor(level);
+#if UNITY_EDITOR
+            // Testing: menu Sentils > Debug > Paksa Boss Modifier -> modifier dipaksa di semua level
+            var paksa = (BossModifier)UnityEditor.EditorPrefs.GetInt(DebugPrefKey, 0);
+            if (paksa != BossModifier.None) { SetModifier(paksa); return; }
+#endif
             SetModifier(boss ? SelectRandom() : BossModifier.None);
         }
 
@@ -256,17 +269,46 @@ namespace Sentils.Gameplay
                 float side = (i == 0 ? -1f : 1f);
                 Vector3 pos = _arena.Center + new Vector3(side * spacing, 0.5f, frontOffset);
 
-                var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                // Ada model FBX -> pakai batu asli; kalau tidak -> kubus polos
+                var block = ObstaclePrefab != null ? SpawnBatu(pos, i) : null;
+                if (block == null)
+                {
+                    block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    block.transform.position = pos;
+                    block.transform.localScale = Vector3.one;
+                    var col = block.GetComponent<Collider>();
+                    if (col != null) col.sharedMaterial = MarblePhysics.Sand;
+                }
                 block.name = "Batu Penghalang " + (i + 1);
-                block.transform.position = pos;
-                block.transform.localScale = Vector3.one;
-
-                // statis: tidak ada Rigidbody. Material pasir supaya tidak licin.
-                var col = block.GetComponent<Collider>();
-                if (col != null) col.sharedMaterial = MarblePhysics.Sand;
 
                 _spawned.Add(block);
             }
+        }
+
+        // Batu FBX -> diperkecil, diputar acak, dasarnya menempel lantai, collider mengikuti bentuk batu
+        static GameObject SpawnBatu(Vector3 pos, int index)
+        {
+            var go = UnityEngine.Object.Instantiate(ObstaclePrefab);
+            go.transform.position = new Vector3(pos.x, 0f, pos.z);
+            go.transform.rotation = Quaternion.Euler(0f, index * 137f + UnityEngine.Random.Range(-20f, 20f), 0f) * go.transform.rotation;
+            go.transform.localScale *= ObstacleScale;
+
+            var renderers = go.GetComponentsInChildren<Renderer>();
+            if (renderers.Length > 0)
+            {
+                var b = renderers[0].bounds;
+                foreach (var r in renderers) b.Encapsulate(r.bounds);
+                go.transform.position += Vector3.up * (-b.min.y - 0.05f);   // sedikit tenggelam supaya tidak melayang
+            }
+
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                var mc = mf.gameObject.AddComponent<MeshCollider>();
+                mc.sharedMesh = mf.sharedMesh;
+                mc.convex = true;
+                mc.sharedMaterial = MarblePhysics.Sand;
+            }
+            return go;
         }
     }
 }

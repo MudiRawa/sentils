@@ -19,6 +19,19 @@ MonoBehaviour:
   Description: 'Kelereng standar tanpa efek pasif (komposisi awal: 5 buah di dalam
     karung).'
   ModelPrefab: {fileID: 5027294454190357221, guid: 8a90cca6895d2f441840ba996a736545, type: 3}
+  ModelVariants:
+  - {fileID: 2673068944454737907, guid: 1e796034e3d15c9439850cc03dd13f0d, type: 3}
+  - {fileID: 643778628400605550, guid: c50b84351c8ac09439a2db8862df159d, type: 3}
+  - {fileID: 5906636111044384825, guid: eb638fc16ebff9c4097c7472e0a5bd57, type: 3}
+  - {fileID: 2371550526082045809, guid: ca3bd756e74f99e4396323b1c118e728, type: 3}
+  - {fileID: 1579642313163257093, guid: e023b92f2b0cb0242b0c726a96cc59d7, type: 3}
+  - {fileID: 8135454111452306780, guid: 445ac5d0cda6e384e8542d228228d5a1, type: 3}
+  - {fileID: 6903892389521957428, guid: c33e5cb8216a24345a7ae1cb6b388b8f, type: 3}
+  - {fileID: 8110211285029673917, guid: a277a1a0eec14f74bb677ebd761b1c89, type: 3}
+  - {fileID: 8471199127557045193, guid: 8d049673e98893548bd1d1ec580e1441, type: 3}
+  - {fileID: 6752051409486913460, guid: b66847e6872930e41950bc57017fa5f1, type: 3}
+  - {fileID: 1461426673206267842, guid: b36f9cef6e3aadf4e9a7597e0e7ebd94, type: 3}
+  - {fileID: 3712131763526351879, guid: d1fdcb0e67eb62a48becdf7c22abeb32, type: 3}
   ModelScale: 1
   UseTint: 0
   Tint: {r: 0.88, g: 0.86, b: 0.8, a: 1}

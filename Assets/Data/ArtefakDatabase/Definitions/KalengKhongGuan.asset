@@ -23,5 +23,6 @@ MonoBehaviour:
     ditambahkan ke tembakan berikutnya.
   ModelPrefab: {fileID: 919132149155446097, guid: a66e60a6b21bcff4bb648d387f61a820, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: 59e4a91bd0369434f802cfbbb2a33418, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

@@ -23,5 +23,6 @@ MonoBehaviour:
     pada skor dasar selama level tersebut.
   ModelPrefab: {fileID: 919132149155446097, guid: 78467b1fae393d04d98aa1f4fab65979, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: 03107249f25aaad4dae03ad9b8f089e7, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

@@ -22,5 +22,6 @@ MonoBehaviour:
   Effect: +3 Mult setiap kali Gaco memantul dinding luar arena.
   ModelPrefab: {fileID: 919132149155446097, guid: 812c3f9f21849da41876595b96faa5d4, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: 5f1c5287c4a470b4ca1e08fbf95c5e02, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

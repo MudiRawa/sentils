@@ -22,5 +22,6 @@ MonoBehaviour:
   Effect: Memberi +4 Mult jika tembakan dilakukan pada sisa Shot terakhir (Shot ke-4).
   ModelPrefab: {fileID: 919132149155446097, guid: 2bf5a0a3b5577d9428c091c680bb701a, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: d4daac858cfb2d84f8daa294a7f24228, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

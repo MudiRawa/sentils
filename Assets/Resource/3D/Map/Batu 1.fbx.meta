@@ -3,7 +3,12 @@ guid: 04612266d53fb2b4babfe0bafcc40523
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Batu 2
+    second: {fileID: 2100000, guid: ee0583f9229b5c64c8edd88a9eb7f778, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

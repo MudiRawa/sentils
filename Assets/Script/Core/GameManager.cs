@@ -307,6 +307,7 @@ namespace Sentils.Gameplay
                 return;
             }
 
+            PlayerProgress.RerollCost = 1;   // biaya roll mulai dari $1 lagi tiap masuk toko
             PlayerProgress.GenerateShop();
             SetState(GameFlowState.PostLevelShop);
             Sentils.UI.FlowOverlayUI.ShowShop();
@@ -326,6 +327,7 @@ namespace Sentils.Gameplay
             PlayerProgress.Endless = true;
             PlayerProgress.Level = Mathf.Max(Level, MaxLevel);
             PlayerProgress.Coins = Coins;
+            PlayerProgress.RerollCost = 1;
             PlayerProgress.GenerateShop();
             SetState(GameFlowState.PostLevelShop);
             Sentils.UI.FlowOverlayUI.ShowShop();
@@ -388,7 +390,9 @@ namespace Sentils.Gameplay
         {
             Time.timeScale = 1f;
             PlayerProgress.Reset();
-            ReloadScene();
+            // Ada scene MainMenu di Build Settings -> ke sana; kalau belum ada -> ulang Gameplay
+            if (Application.CanStreamedLevelBeLoaded("MainMenu")) SceneManager.LoadScene("MainMenu");
+            else ReloadScene();
         }
 
         void ReloadScene()

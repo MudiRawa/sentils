@@ -3,7 +3,17 @@ guid: 4f2b31c3f698dd9419e781ec919debc2
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Keramik
+    second: {fileID: 2100000, guid: 25c889df8d76faa4494a519f60cc8f37, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sela Keramik
+    second: {fileID: 2100000, guid: 4fb975c1c7a98804bbb9036a3776fc2e, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

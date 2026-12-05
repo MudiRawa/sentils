@@ -23,5 +23,6 @@ MonoBehaviour:
     di dalam karung.
   ModelPrefab: {fileID: 919132149155446097, guid: 8079bcb0679a55a49bd90d5a790ba70a, type: 3}
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: 690b91260abf50e46bbdabf8c049720a, type: 3}
   UseTint: 1
   Tint: {r: 1, g: 1, b: 1, a: 1}

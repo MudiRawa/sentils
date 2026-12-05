@@ -14,6 +14,7 @@ namespace Sentils.Gameplay
 
         GameObject _skin;
         MarbleType _shownType = (MarbleType)(-1);
+        int _shownVarian = -1;
 
         void Awake()
         {
@@ -23,7 +24,8 @@ namespace Sentils.Gameplay
         void Update()
         {
             var type = Slingshot != null ? Slingshot.SelectedType : MarbleType.Default;
-            if (_skin == null || type != _shownType) Refresh(type);
+            // ganti tampilan kalau jenis berubah atau varian warna diacak ulang setelah menembak
+            if (_skin == null || type != _shownType || _shownVarian != ShotMarble.VarianVersion) Refresh(type);
 
             // Sembunyikan saat tembakan sedang meluncur atau saat game menghitung skor.
             var gm = GameManager.Instance;
@@ -37,7 +39,9 @@ namespace Sentils.Gameplay
             if (_skin != null) Destroy(_skin);
             _skin = ShotMarble.CreateVisual(type, transform);
             _skin.name = "ReadyMarble_Skin";
+            _skin.transform.position += Vector3.down * ShotMarble.TurunDariLama;   // kelereng lebih kecil -> tetap menyentuh tanah
             _shownType = type;
+            _shownVarian = ShotMarble.VarianVersion;
         }
     }
 }

@@ -55,11 +55,25 @@ namespace Sentils.UI
             if (panel == null) panel = transform.Find("Inventory_Dim")?.gameObject;
             if (panel == null) Build();
 
+            PasangSudutBulat();
             RebindArrays();
             WireButtons();
             ApplyClosed();
             RefreshArtifactSlots();
             RefreshPreviewLabel();
+        }
+
+        // Sprite bulat buatan kode tidak ikut tersimpan di scene -> dipasang lagi saat Play (sliced, tidak melar)
+        void PasangSudutBulat()
+        {
+            if (panel == null) return;
+            if (rounded == null) rounded = MakeRoundedSprite(64, 14f);
+            foreach (var img in panel.GetComponentsInChildren<Image>(true))
+            {
+                if (img.gameObject == panel) continue;   // latar gelap tetap kotak
+                if (img.sprite == null || img.sprite.name.Length == 0) img.sprite = rounded;
+                img.type = Image.Type.Sliced;
+            }
         }
 
         void OnDestroy()
@@ -308,6 +322,8 @@ namespace Sentils.UI
 
                 var img = marbleButtons[i] != null ? marbleButtons[i].GetComponent<Image>() : null;
                 if (img != null) img.color = i == selected ? Teal : Card;
+                // kartu terpilih (teal) -> teks efek krem supaya terbaca
+                if (marbleEffects[i] != null) marbleEffects[i].color = i == selected ? Cream : Dim;
             }
 
             for (int i = 0; i < artifactLabels.Length; i++)
@@ -317,6 +333,14 @@ namespace Sentils.UI
                     ? PlayerProgress.ArtifactName(PlayerProgress.Artifacts[i]) + "\n" +
                       Truncate(PlayerProgress.ArtifactEffect(PlayerProgress.Artifacts[i]), 48)
                     : "KOSONG";
+
+                // ikon artefak di kiri kartu, teks digeser ke kanan
+                Sprite ikon = i < PlayerProgress.Artifacts.Count ? ArtefakIkon.Get(PlayerProgress.Artifacts[i]) : null;
+                var kartu = artifactLabels[i].transform.parent;
+                ArtefakIkon.Pasang(kartu, ikon, new Vector2(0f, 0.5f), new Vector2(48f, 0f), new Vector2(80f, 80f));
+                var trt = artifactLabels[i].rectTransform;
+                trt.anchoredPosition = new Vector2(ikon != null ? 40f : 0f, trt.anchoredPosition.y);
+                trt.sizeDelta = new Vector2(ikon != null ? 190f : 270f, trt.sizeDelta.y);
             }
 
             if (coinsLabel != null)
@@ -357,12 +381,22 @@ namespace Sentils.UI
                     if (label != null) label.text = name;
                     if (plus != null) plus.text = string.IsNullOrEmpty(name) ? "?" : name[0].ToString().ToUpperInvariant();
                     if (medallion != null) medallion.color = RarityColor(ArtefakDatabase.Get(type).Rarity);
+                    // ikon artefak menggantikan huruf di medali
+                    var ikon = ArtefakIkon.Get(type);
+                    if (medallion != null)
+                    {
+                        var ukuran = medallion.rectTransform.rect.size * 0.9f;
+                        ArtefakIkon.Pasang(medallion.transform, ikon, new Vector2(0.5f, 0.5f), Vector2.zero, ukuran);
+                    }
+                    if (plus != null) plus.enabled = ikon == null;
                 }
                 else
                 {
                     if (label != null) label.text = "KOSONG";
                     if (plus != null) plus.text = "+";
                     if (medallion != null) medallion.color = Dim;
+                    if (medallion != null) ArtefakIkon.Pasang(medallion.transform, null, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one);
+                    if (plus != null) plus.enabled = true;
                 }
             }
         }
