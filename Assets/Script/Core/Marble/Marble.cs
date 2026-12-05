@@ -55,6 +55,9 @@ namespace Sentils.Gameplay
             // Hambatan guling ala pasir supaya kelereng tidak menggelinding terus menerus.
             MarblePhysics.ApplyRollingResistance(Body, _grounded);
 
+            // Catatan: Boss Modifier "Angin Puting Beliung" HANYA mempengaruhi kelereng
+            // TEMBAK (ShotMarble/Gaco), BUKAN kelereng target di area. (lihat ShotMarble.FixedUpdate)
+
             var gm = GameManager.Instance;
             if (gm == null || gm.Arena == null || Body == null) return;
 

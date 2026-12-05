@@ -31,7 +31,50 @@ namespace Sentils.Gameplay
         // Hambatan guling ala pasir.
         // Koefisien rolling resistance. Gaya = k * m * g berlawanan arah gerak.
         // Bola kelereng di pasir ~0.1-0.3; dipilih tengah supaya tidak berhenti kaku.
-        public const float RollingResistance = 0.18f;
+        public const float BaseRollingResistance = 0.18f;
+        /// <summary>Koefisien rolling resistance efektif (dipengaruhi pengali gesekan boss).</summary>
+        public static float RollingResistance { get; private set; } = BaseRollingResistance;
+
+        // -------- Boss Modifier: pengali global (lihat BossModifierSystem) --------
+        /// <summary>Pengali linear drag. Tanah Becek Habis Hujan = 2x.</summary>
+        public static float LinearDragMultiplier { get; private set; } = 1f;
+        /// <summary>Pengali gesekan lantai &amp; kelereng. Lantai Keramik Licin = 0.4x.</summary>
+        public static float FrictionMultiplier { get; private set; } = 1f;
+
+        /// <summary>Linear damping efektif = base * pengali boss.</summary>
+        public static float EffectiveLinearDamping => LinearDamping * LinearDragMultiplier;
+
+        // Gesekan efektif setelah pengali boss.
+        public static float EffectiveMarbleStaticFriction => MarbleStaticFriction * FrictionMultiplier;
+        public static float EffectiveMarbleDynamicFriction => MarbleDynamicFriction * FrictionMultiplier;
+        public static float EffectiveGroundStaticFriction => GroundStaticFriction * FrictionMultiplier;
+        public static float EffectiveGroundDynamicFriction => GroundDynamicFriction * FrictionMultiplier;
+
+        /// <summary>Set pengali linear drag &amp; perbarui rigidbody yang sudah ada.</summary>
+        public static void SetLinearDragMultiplier(float multiplier)
+        {
+            LinearDragMultiplier = Mathf.Max(0f, multiplier);
+            RefreshDrag();
+        }
+
+        /// <summary>Set pengali gesekan &amp; perbarui material fisika yang sudah dibuat.</summary>
+        public static void SetFrictionMultiplier(float multiplier)
+        {
+            FrictionMultiplier = Mathf.Max(0f, multiplier);
+            RollingResistance = BaseRollingResistance * FrictionMultiplier;   // lantai licin -> hambatan guling juga turun
+            RebuildMaterials();
+        }
+
+        /// <summary>Terapkan ulang linear damping ke semua kelereng aktif.</summary>
+        public static void RefreshDrag()
+        {
+            float d = EffectiveLinearDamping;
+            foreach (var m in Sentils.Gameplay.Marble.All)
+                if (m != null && m.Body != null && !m.Body.isKinematic) m.Body.linearDamping = d;
+
+            foreach (var shot in UnityEngine.Object.FindObjectsByType<ShotMarble>())
+                if (shot != null && shot.Body != null && !shot.Body.isKinematic) shot.Body.linearDamping = d;
+        }
 
         static PhysicsMaterial _sand;
         static PhysicsMaterial _marble;
@@ -45,8 +88,8 @@ namespace Sentils.Gameplay
                 {
                     _sand = new PhysicsMaterial("Sand_Ground")
                     {
-                        staticFriction = GroundStaticFriction,
-                        dynamicFriction = GroundDynamicFriction,
+                        staticFriction = EffectiveGroundStaticFriction,
+                        dynamicFriction = EffectiveGroundDynamicFriction,
                         bounciness = GroundBounciness,
                         frictionCombine = PhysicsMaterialCombine.Maximum,
                         bounceCombine = PhysicsMaterialCombine.Minimum
@@ -65,8 +108,8 @@ namespace Sentils.Gameplay
                 {
                     _marble = new PhysicsMaterial("Marble_Grip")
                     {
-                        staticFriction = MarbleStaticFriction,
-                        dynamicFriction = MarbleDynamicFriction,
+                        staticFriction = EffectiveMarbleStaticFriction,
+                        dynamicFriction = EffectiveMarbleDynamicFriction,
                         bounciness = 0f,   // target sebelumnya tidak memantul (material kosong)
                         frictionCombine = PhysicsMaterialCombine.Maximum,
                         bounceCombine = PhysicsMaterialCombine.Average
@@ -81,7 +124,7 @@ namespace Sentils.Gameplay
         {
             if (rb != null)
             {
-                rb.linearDamping = LinearDamping;
+                rb.linearDamping = EffectiveLinearDamping;
                 rb.angularDamping = AngularDamping * angularDampingScale;
             }
             if (col != null && col.sharedMaterial == null) col.sharedMaterial = Marble;
@@ -105,6 +148,22 @@ namespace Sentils.Gameplay
             float force = RollingResistance * rb.mass * gravity;             // k * m * g
             float maxForce = speed * rb.mass / Time.fixedDeltaTime;          // jangan lebih dari yang dibutuhkan untuk berhenti
             rb.AddForce(-v / speed * Mathf.Min(force, maxForce), ForceMode.Force);
+        }
+
+        /// <summary>Bangun ulang material fisika &amp; perbarui nilainya sesuai pengali saat ini.</summary>
+        public static void RebuildMaterials()
+        {
+            // paksa buat
+            var s = Sand;
+            var m = Marble;
+
+            // nilai efektif
+            s.staticFriction = EffectiveGroundStaticFriction;
+            s.dynamicFriction = EffectiveGroundDynamicFriction;
+            m.staticFriction = EffectiveMarbleStaticFriction;
+            m.dynamicFriction = EffectiveMarbleDynamicFriction;
+
+            MarbleDatabase.RefreshMaterials();
         }
     }
 }

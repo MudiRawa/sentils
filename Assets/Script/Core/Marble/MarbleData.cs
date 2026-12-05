@@ -43,8 +43,8 @@ namespace Sentils.Gameplay
             float expected = BaseBounciness * Get(type).Bounce;
             if (Materials.TryGetValue(type, out var material) && material != null &&
                 Mathf.Approximately(material.bounciness, expected) &&
-                Mathf.Approximately(material.staticFriction, MarblePhysics.MarbleStaticFriction) &&
-                Mathf.Approximately(material.dynamicFriction, MarblePhysics.MarbleDynamicFriction) &&
+                Mathf.Approximately(material.staticFriction, MarblePhysics.EffectiveMarbleStaticFriction) &&
+                Mathf.Approximately(material.dynamicFriction, MarblePhysics.EffectiveMarbleDynamicFriction) &&
                 material.frictionCombine == PhysicsMaterialCombine.Maximum)
                 return material;
 
@@ -62,12 +62,24 @@ namespace Sentils.Gameplay
             {
                 bounciness = expected,
                 bounceCombine = PhysicsMaterialCombine.Maximum,
-                staticFriction = MarblePhysics.MarbleStaticFriction,
-                dynamicFriction = MarblePhysics.MarbleDynamicFriction,
+                staticFriction = MarblePhysics.EffectiveMarbleStaticFriction,
+                dynamicFriction = MarblePhysics.EffectiveMarbleDynamicFriction,
                 frictionCombine = PhysicsMaterialCombine.Maximum
             };
             Materials[type] = material;
             return material;
+        }
+
+        /// <summary>Perbarui nilai gesekan material per-jenis yang sudah dibuat (dipakai Boss Modifier).</summary>
+        public static void RefreshMaterials()
+        {
+            foreach (var kv in Materials)
+            {
+                var material = kv.Value;
+                if (material == null) continue;
+                material.staticFriction = MarblePhysics.EffectiveMarbleStaticFriction;
+                material.dynamicFriction = MarblePhysics.EffectiveMarbleDynamicFriction;
+            }
         }
     }
 }

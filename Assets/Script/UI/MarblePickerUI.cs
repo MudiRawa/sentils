@@ -15,8 +15,8 @@ namespace Sentils.UI
         {
             get
             {
-                if (instance == null || Mouse.current == null) return false;
-                return instance.Contains(instance.root, Mouse.current.position.ReadValue());
+                // Panel lama disembunyikan; pemilihan sekarang lewat InventoryUI.
+                return false;
             }
         }
 
@@ -25,6 +25,7 @@ namespace Sentils.UI
         // Warna sama dengan HudController
         static readonly Color Teal = new Color(0.165f, 0.616f, 0.561f);
         static readonly Color Track = new Color(0.847f, 0.816f, 0.749f);
+        static readonly Color DimColor = new Color(0.42f, 0.42f, 0.44f, 0.65f);
         static readonly Color Cream = new Color(0.98f, 0.96f, 0.90f);
         static readonly Color Ink = new Color(0.16f, 0.16f, 0.18f);
 
@@ -59,6 +60,10 @@ namespace Sentils.UI
         {
             instance = this;
             if (slingshot == null) slingshot = FindAnyObjectByType<Gameplay.SlingshotController>();
+
+            // Pemilihan kelereng sekarang lewat InventoryUI (tombol View_Marbles).
+            // Sembunyikan panel bawah lama supaya tidak dobel UI.
+            if (root != null) root.gameObject.SetActive(false);
             WireButtons();
             Refresh();
         }
@@ -197,7 +202,7 @@ namespace Sentils.UI
 
             // Panel redup kalau tidak bisa menembak
             var gm = slingshot.GameManager;
-            bool locked = gm != null && (gm.ShotsLeft <= 0 || gm.IsSettling);
+            bool locked = gm != null && !gm.CanShoot;
             group.alpha = locked ? 0.55f : 1f;
             group.interactable = !locked;
 
@@ -210,6 +215,8 @@ namespace Sentils.UI
 
         void Pick(Gameplay.MarbleType type)
         {
+            // Flow 3: hanya kelereng yang ada di karung (6 slot) yang bisa dipakai.
+            if (!Gameplay.PlayerProgress.IsOwned(type)) return;
             slingshot.SelectedType = type;
             Refresh();
         }
@@ -217,12 +224,19 @@ namespace Sentils.UI
         // Warnai kartu terpilih dan isi keterangan
         void Refresh()
         {
+            Gameplay.PlayerProgress.EnsureInitialized();
             shown = slingshot != null ? slingshot.SelectedType : Gameplay.MarbleType.Default;
             for (int i = 0; i < frames.Length; i++)
             {
-                bool selected = i == (int)shown;
-                frames[i].color = selected ? Teal : Track;
+                var marbleType = (Gameplay.MarbleType)i;
+                bool owned = Gameplay.PlayerProgress.IsOwned(marbleType);
+                bool selected = i == (int)shown && owned;
+
+                // Kelereng yang belum dibeli di Toko Bocah tidak bisa dipilih.
+                frames[i].color = !owned ? DimColor : (selected ? Teal : Track);
                 cards[i].localScale = selected ? Vector3.one * 1.06f : Vector3.one;
+                var button = frames[i] != null ? frames[i].GetComponent<Button>() : null;
+                if (button != null) button.interactable = owned;
             }
 
             var type = hovered >= 0 ? (Gameplay.MarbleType)hovered : shown;

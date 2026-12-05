@@ -17,6 +17,14 @@ namespace Sentils.Gameplay
             }
         }
 
+        /// <summary>Set jari-jari (Garis Kapur). Dipakai Boss Modifier "Lingkaran Membesar".</summary>
+        public void SetRadius(float radius)
+        {
+            Radius = Mathf.Max(0.1f, radius);
+            // Garis Kapur visual di scene tidak otomatis ikut; batas knockout memakai Radius ini.
+            // Kalau punya visual ring, sinkronkan terpisah.
+        }
+
         // Dipakai GameManager (hitung skor) dan Marble (efek jatuh)
         public bool IsOutside(Vector3 pos)
         {

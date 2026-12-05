@@ -68,7 +68,8 @@ namespace Sentils.Gameplay
             var rb = go.AddComponent<Rigidbody>();
             rb.mass = def.Mass * massMultiplier;
             // Fisika pasir: hambatan + gesekan tinggi + hambatan guling supaya tidak meluncur terus.
-            rb.linearDamping = MarblePhysics.LinearDamping;
+            // linear damping memperhitungkan pengali Boss Modifier (mis. Tanah Becek 2x).
+            rb.linearDamping = MarblePhysics.EffectiveLinearDamping;
             rb.angularDamping = MarblePhysics.AngularDamping * def.Drag;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             rb.linearVelocity = velocity;
@@ -196,6 +197,11 @@ namespace Sentils.Gameplay
 
             // Hambatan guling ala pasir supaya kelereng tidak menggelinding terus menerus.
             MarblePhysics.ApplyRollingResistance(_rb, _grounded);
+
+            // Boss Modifier "Angin Puting Beliung": dorong konstan ke sisi kanan arena (+X).
+            // Kelereng dengan IgnoresWind (mis. Mata Kucing) kebal.
+            if (!(_def != null && _def.IgnoresWind) && BossModifierSystem.WindAcceleration != 0f && _rb != null && !_rb.isKinematic)
+                _rb.AddForce(BossModifierSystem.WindForce, ForceMode.Acceleration);
 
             if (speed > StopSpeed)
             {

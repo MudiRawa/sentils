@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Sentils.Gameplay
@@ -23,6 +24,14 @@ namespace Sentils.Gameplay
 
         public event System.Action OnShotFired;            // didengar GameManager
 
+        /// <summary>Batalkan bidikan yang sedang berjalan (dipakai saat UI inventory/shop dibuka).</summary>
+        public void CancelAim()
+        {
+            isDragging = false;
+            CurrentPull01 = 0f;
+            if (AimLine != null) AimLine.enabled = false;
+        }
+
         private bool isDragging;
         private Vector2 dragStartScreen;
 
@@ -36,10 +45,11 @@ namespace Sentils.Gameplay
 #if UNITY_EDITOR
             DebugPickType();   // [JENIS KELERENG] ganti jenis dengan tombol 1-9 (hanya di Editor)
 #endif
-            // Tidak bisa bidik kalau tembakan habis atau kelereng belum berhenti
-            if (GameManager != null && (GameManager.ShotsLeft <= 0 || GameManager.IsSettling))
+            // Flow 2: bidik hanya di STATE PlayerTurn dan masih ada tembakan.
+            // Inventory yang sedang terbuka juga memblokir bidikan.
+            if ((GameManager != null && !GameManager.CanShoot) || Sentils.UI.InventoryUI.IsOpen)
             {
-                CurrentPull01 = 0f;
+                CancelAim();
                 return;
             }
 
@@ -47,7 +57,7 @@ namespace Sentils.Gameplay
             if (mouse == null) return;
 
             // Mulai tarik (klik di atas panel pilih kelereng tidak dihitung)
-            if (mouse.leftButton.wasPressedThisFrame && !Sentils.UI.MarblePickerUI.PointerOnPicker)
+            if (mouse.leftButton.wasPressedThisFrame && !PointerOverUI())
             {
                 isDragging = true;
                 dragStartScreen = mouse.position.ReadValue();
@@ -118,6 +128,13 @@ namespace Sentils.Gameplay
             }
         }
 #endif
+
+        // Klik pada tombol/panel UI tidak boleh memulai bidikan.
+        static bool PointerOverUI()
+        {
+            var es = EventSystem.current;
+            return es != null && es.IsPointerOverGameObject();
+        }
 
         // Tarikan mouse (pixel) -> arah di lantai sesuai orientasi kamera.
         // Skala memakai jarak kamera ke kelereng supaya sensitivitas konsisten walau kamera

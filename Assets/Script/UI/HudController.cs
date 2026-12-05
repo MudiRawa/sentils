@@ -43,6 +43,8 @@ namespace Sentils.UI
 
         // Tombol Geser
         private TMP_Text moveCount;
+        private Button moveButton;
+        private TMP_Text moveButtonLabel;
 
         // Nilai terakhir yang ditampilkan: teks hanya diganti kalau nilainya berubah
         private int cachedShots = -1;
@@ -63,6 +65,60 @@ namespace Sentils.UI
         private void Awake()
         {
             CacheReferences();
+            EnsureMoveButton();
+        }
+
+        // Flow 2: scene belum punya tombol Geser, dibuat saat runtime lalu disambung ke GameManager.
+        private void EnsureMoveButton()
+        {
+            Transform root = transform.Find("HUD_Root");
+            if (root == null) root = transform;
+
+            // Tombol Geser sekarang di-bake di scene; runtime hanya menyambung listener.
+            Transform existing = root.Find("Move_Button");
+            if (existing == null) existing = root.Find("Move_Button_Runtime");
+            if (existing != null)
+            {
+                moveButton = existing.GetComponent<Button>();
+                moveButtonLabel = existing.GetComponentInChildren<TMP_Text>();
+            }
+            else
+            {
+                var go = new GameObject("Move_Button", typeof(RectTransform));
+                go.transform.SetParent(root, false);
+                var rt = (RectTransform)go.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
+                rt.pivot = new Vector2(1f, 0f);
+                rt.anchoredPosition = new Vector2(-40f, 260f);
+                rt.sizeDelta = new Vector2(200f, 68f);
+
+                var img = go.AddComponent<Image>();
+                img.color = new Color(0.165f, 0.616f, 0.561f, 0.95f);
+
+                var labelGo = new GameObject("Label", typeof(RectTransform));
+                labelGo.transform.SetParent(go.transform, false);
+                var labelRect = (RectTransform)labelGo.transform;
+                labelRect.anchorMin = Vector2.zero;
+                labelRect.anchorMax = Vector2.one;
+                labelRect.offsetMin = Vector2.zero;
+                labelRect.offsetMax = Vector2.zero;
+                var labelText = labelGo.AddComponent<TextMeshProUGUI>();
+                labelText.alignment = TextAlignmentOptions.Center;
+                labelText.fontSize = 26f;
+                labelText.fontStyle = FontStyles.Bold;
+                labelText.color = new Color(0.98f, 0.96f, 0.90f);
+                labelText.raycastTarget = false;
+
+                moveButton = go.AddComponent<Button>();
+                moveButton.targetGraphic = img;
+                moveButtonLabel = labelText;
+            }
+
+            if (moveButton != null)
+            {
+                moveButton.onClick.RemoveAllListeners();
+                moveButton.onClick.AddListener(() => GameManager.Instance?.TryMovePosition());
+            }
         }
 
         // Tiap frame: cari GameManager lalu perbarui semua bagian HUD
@@ -300,11 +356,11 @@ namespace Sentils.UI
         // Jatah Geser
         private void UpdateMoves()
         {
-            if (moveCount == null || gameManager.MovesLeft == cachedMoves)
-                return;
+            if (moveButtonLabel != null)
+                moveButtonLabel.text = "GESER  " + gameManager.MovesLeft;
 
-            moveCount.text = gameManager.MovesLeft.ToString();
-            cachedMoves = gameManager.MovesLeft;
+            if (moveButton != null)
+                moveButton.interactable = gameManager.CanShoot && gameManager.MovesLeft > 0;
         }
 
         // Bar dan persen kekuatan tarikan dari SlingshotController

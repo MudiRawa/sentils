@@ -1,11 +1,17 @@
-using UnityEngine;
-using UnityEngine.SceneManagement;
+using System;
 using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace Sentils.Gameplay
 {
-    // Pengatur jalannya level: tembakan, skor, dan target yang tersisa.
-    // Alur: pemain menembak -> HandleShotFired -> SettleAndScore (tunggu semua berhenti, lalu hitung skor).
+    /// <summary>
+    /// Implementasi Figma Flow 2 (In-Game Level State Machine) dan pintu masuk Flow 3.
+    /// Alur: LevelSetup -> PlayerTurn -> PhysicsResolution -> ShotScoring -> EndOfTurnCheck
+    /// -> PlayerTurn / LevelClear / GameOver. Setelah LevelClear masuk Level Clear Overlay
+    /// dan Toko Bocah (FlowOverlayUI).
+    /// </summary>
     public class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
@@ -15,192 +21,381 @@ namespace Sentils.Gameplay
         public SlingshotController Slingshot;
 
         // Pengaturan tembakan
-        public int MaxShots = 4;           // jumlah tembakan per level
-        public float SettleTime = 1.2f;    // jeda setelah semua kelereng berhenti, sebelum skor dihitung
+        public int MaxShots = 4;
+        public float SettleTime = 1.2f;
+        public float BaseTargetScore = 100f;
+        public int BossTargetBonus = 100;
 
         // Status level (dibaca HudController)
         public int ShotsLeft;
-        public int ScoreChips;             // skor akhir = ScoreChips x ScoreMult
+        public int ScoreChips;
         public int ScoreMult = 1;
         public int TargetsRemaining;
 
         // Status hasil level
-        public bool IsLevelComplete;       // true saat skor total mencapai target skor
-        public bool IsGameOver;            // true saat tembakan habis sebelum target tercapai
-        public bool AllLevelsComplete;     // true saat level terakhir berhasil diselesaikan
-        public float NextLevelDelay = 1.5f; // jeda sebentar sebelum lanjut ke level berikutnya
+        public bool IsLevelComplete;
+        public bool IsGameOver;
+        public bool AllLevelsComplete;
+        public float NextLevelDelay = 1.5f;
 
         // Data level
-        public int TargetScore = 100;      // skor yang harus dicapai
+        public int TargetScore = 100;
         public int Coins = 4;
-        public int MovesLeft = 2;          // jatah "Geser"
+        public int MovesLeft = 2;
         public int Level = 1;
         public int MaxLevel = 6;
         public bool IsBossLevel;
 
-        private Coroutine settleRoutine;
-        public bool IsSettling;            // true saat menunggu kelereng berhenti (menembak diblokir)
+        // State-machine Flow 2
+        public GameFlowState State { get; private set; } = GameFlowState.LevelSetup;
+        public event Action<GameFlowState> OnStateChanged;
 
-        // Persistensi antar reload scene saat lanjut level (static agar selamat dari scene reload)
-        private static int pendingLevel = -1;   // level yang akan dipakai di Start (-1 = pakai nilai scene)
-        private static int pendingCoins = -1;   // koin yang dibawa ke level berikutnya (-1 = pakai nilai scene)
+        /// <summary>Boleh bidik hanya di STATE 2 dan masih ada tembakan.</summary>
+        public bool CanShoot => State == GameFlowState.PlayerTurn && ShotsLeft > 0;
+
+        /// <summary>Dipertahankan supaya HUD/picker lama tetap jalan.</summary>
+        public bool IsSettling => State == GameFlowState.PhysicsResolution ||
+                                  State == GameFlowState.ShotScoring ||
+                                  State == GameFlowState.EndOfTurnCheck;
+
+        Coroutine settleRoutine;
+        GameFlowState stateBeforePause;
+        Vector3 launchHome;
+        int moveSlot;
 
         void Awake()
         {
             Instance = this;
+            PlayerProgress.EnsureInitialized();
+        }
+
+        void OnEnable()
+        {
+            if (Slingshot != null) Slingshot.OnShotFired += HandleShotFired;
         }
 
         void Start()
         {
-            // Level & koin dari pendaratan sebelumnya (saat lanjut level / reload scene)
-            if (pendingLevel > 0) { Level = pendingLevel; pendingLevel = -1; }
-            if (pendingCoins >= 0) { Coins = pendingCoins; pendingCoins = -1; }
-            Level = Mathf.Clamp(Level, 1, Mathf.Max(1, MaxLevel));
+            PlayerProgress.EnsureInitialized();
 
-            ShotsLeft = MaxShots;
-            ScoreChips = 0;
-            ScoreMult = 1;
-            IsLevelComplete = false;
-            IsGameOver = false;
-            AllLevelsComplete = false;
-            IsSettling = false;
-            TargetsRemaining = CountTargets();
-            if (Slingshot != null)
-                Slingshot.OnShotFired += HandleShotFired;
-            Debug.Log($"[Prototype] Level {Level}/{MaxLevel} - Target score: {TargetScore}, Targets: {TargetsRemaining}, Shots: {ShotsLeft}");
+            // Level & koin berasal dari progres Flow 3 (selamat dari reload scene).
+            Level = Mathf.Max(1, PlayerProgress.Level);
+            Coins = PlayerProgress.Coins;
+            PlayerProgress.SyncTo(this);
+
+            if (Slingshot != null && Slingshot.LaunchOrigin != null)
+                launchHome = Slingshot.LaunchOrigin.position;
+            else if (GameObject.Find("LaunchOrigin") != null)
+                launchHome = GameObject.Find("LaunchOrigin").transform.position;
+
+            StartCoroutine(LevelSetupRoutine());
+        }
+
+        void OnDisable()
+        {
+            if (Slingshot != null) Slingshot.OnShotFired -= HandleShotFired;
         }
 
         void OnDestroy()
         {
-            if (Slingshot != null)
-                Slingshot.OnShotFired -= HandleShotFired;
+            if (Instance == this) Instance = null;
+            Time.timeScale = 1f;
         }
 
-        // Hitung kelereng yang IsTarget
+        void Update()
+        {
+            // Inventory menangani ESC-nya sendiri untuk menutup panel.
+            if (Sentils.UI.InventoryUI.IsOpen) return;
+
+            var kb = Keyboard.current;
+            if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
+
+            if (State == GameFlowState.Paused) ResumeGame();
+            else if (State == GameFlowState.PlayerTurn || IsSettling) PauseGame();
+        }
+
+        void SetState(GameFlowState next)
+        {
+            if (State == next) return;
+            State = next;
+            OnStateChanged?.Invoke(next);
+            Debug.Log("[Flow2] STATE -> " + next);
+        }
+
+        // ---------------- STATE 1: LEVEL SETUP ----------------
+        IEnumerator LevelSetupRoutine()
+        {
+            SetState(GameFlowState.LevelSetup);
+
+            IsBossLevel = BossModifierSystem.IsBossLevelFor(Level);
+            TargetScore = Mathf.RoundToInt(BaseTargetScore + Mathf.Max(0, Level - 1) * 50f) +
+                          (IsBossLevel ? BossTargetBonus : 0);
+
+            ShotsLeft = MaxShots;
+            MovesLeft = 2;
+            ScoreChips = 0;
+            ScoreMult = 1;
+
+            // Boss Modifier: level kelipatan 3 -> pilih 1 secara acak & terapkan.
+            // Dipanggil sebelum CountTargets supaya Kelereng Raja ikut terhitung.
+            BossModifierSystem.OnLevelSetup(Level, Arena, Slingshot);
+
+            TargetsRemaining = CountTargets();
+            IsLevelComplete = false;
+            IsGameOver = false;
+            AllLevelsComplete = false;
+            moveSlot = 0;
+
+            if (Slingshot != null && Slingshot.LaunchOrigin != null)
+                Slingshot.LaunchOrigin.position = launchHome;
+
+            // Kelereng yang dipakai diambil dari karung inventory.
+            PlayerProgress.SelectedKarungIndex =
+                Mathf.Clamp(PlayerProgress.SelectedKarungIndex, 0, PlayerProgress.Karung.Count - 1);
+            if (Slingshot != null && PlayerProgress.Karung.Count > 0)
+                Slingshot.SelectedType = PlayerProgress.Karung[PlayerProgress.SelectedKarungIndex];
+            Sentils.UI.InventoryUI.RefreshAll();
+
+            Debug.Log($"[Flow2] Level {Level}{(PlayerProgress.Endless ? " (Endless)" : "")} " +
+                      $"setup. Boss={IsBossLevel}, Target={TargetScore}, Shots={ShotsLeft}, " +
+                      $"Geser={MovesLeft}, Kelereng READY={PlayerProgress.Karung.Count}");
+
+            yield return null;
+            SetState(GameFlowState.PlayerTurn);
+        }
+
         int CountTargets()
         {
             int count = 0;
-            foreach (var m in FindObjectsByType<Marble>(FindObjectsSortMode.None))
-            {
+            foreach (var m in FindObjectsByType<Marble>())
                 if (m.IsTarget) count++;
-            }
             return count;
         }
 
-        // Dipanggil SlingshotController tiap menembak: kurangi tembakan, mulai hitung skor
+        // ---------------- STATE 2 -> 3 -> 4 -> CEK ----------------
         void HandleShotFired()
         {
-            if (IsLevelComplete || IsGameOver) return;   // level sudah selesai, abaikan tembakan
+            if (State != GameFlowState.PlayerTurn) return;
+
             ShotsLeft = Mathf.Max(0, ShotsLeft - 1);
-            Debug.Log($"[Prototype] Shot fired. Shots left: {ShotsLeft}");
+            Debug.Log("[Flow2] Shot fired. Shots left: " + ShotsLeft);
+
             if (settleRoutine != null) StopCoroutine(settleRoutine);
-            settleRoutine = StartCoroutine(SettleAndScore());
+            SetState(GameFlowState.PhysicsResolution);
+            settleRoutine = StartCoroutine(ResolveShotRoutine());
         }
 
-        IEnumerator SettleAndScore()
+        IEnumerator ResolveShotRoutine()
         {
-            if (IsLevelComplete || IsGameOver) yield break;   // jangan hitung ulang setelah selesai
-            IsSettling = true;
+            if (State != GameFlowState.PhysicsResolution) yield break;
+
             yield return new WaitForSeconds(0.3f);
 
-            // 1. Tunggu semua benda berhenti (maksimal 8 detik)
+            // STATE 3: tunggu semua kelereng berhenti (maks 8 detik).
             float timeout = 8f;
             float t = 0f;
             while (t < timeout)
             {
                 bool moving = false;
-                foreach (var rb in FindObjectsByType<Rigidbody>(FindObjectsSortMode.None))
+                foreach (var rb in FindObjectsByType<Rigidbody>())
                 {
                     if (rb.linearVelocity.sqrMagnitude > 0.01f || rb.angularVelocity.sqrMagnitude > 0.01f)
+                    {
                         moving = true;
+                        break;
+                    }
                 }
                 if (!moving) break;
                 t += Time.deltaTime;
                 yield return null;
             }
 
-            // 2. Jeda sebentar
             yield return new WaitForSeconds(SettleTime);
+            if (State != GameFlowState.PhysicsResolution) yield break;
 
-            // 3. Target yang keluar arena: +10 Chips, +1 Mult
-            foreach (var marble in FindObjectsByType<Marble>(FindObjectsSortMode.None))
+            // STATE 4: SHOT SCORING & CLEANUP
+            SetState(GameFlowState.ShotScoring);
+            ScoreKnockouts();
+
+            // Boss Modifier "Lingkaran Membesar": tiap tembakan selesai, Garis Kapur +15%.
+            // Dijalankan setelah scoring supaya tidak mempengaruhi knockout tembakan ini.
+            BossModifierSystem.OnShotCompleted();
+
+            SetState(GameFlowState.EndOfTurnCheck);
+            int rawScore = ScoreChips * ScoreMult;
+            // Boss Modifier "Kelereng Raja": skor terkunci (0) sebelum Kelereng Raja keluar lingkaran.
+            int finalScore = BossModifierSystem.ApplyScoreLock(rawScore);
+
+            if (finalScore >= TargetScore)
             {
-                if (marble.IsTarget && !marble.IsKnockedOut && Arena != null && Arena.IsOutside(marble.transform.position))
+                LevelClear(finalScore);
+            }
+            else if (ShotsLeft <= 0)
+            {
+                GameOverSequence(finalScore);
+            }
+            else
+            {
+                // {Shot > 0 & Skor < Target} -> kembali ke STATE 2
+                SetState(GameFlowState.PlayerTurn);
+            }
+        }
+
+        void ScoreKnockouts()
+        {
+            foreach (var marble in FindObjectsByType<Marble>())
+            {
+                if (marble.IsTarget && !marble.IsKnockedOut && Arena != null &&
+                    Arena.IsOutside(marble.transform.position))
                 {
                     marble.IsKnockedOut = true;
                     TargetsRemaining = Mathf.Max(0, TargetsRemaining - 1);
                     ScoreChips += 10;
                     ScoreMult += 1;
-                    // [JENIS KELERENG] Sultan: bonus Chips & koin per target keluar, diambil dari aset
+
                     var bonus = MarbleDatabase.Get(ShotMarble.CurrentShotType);
                     if (bonus.BonusChipsPerKnockout != 0) ScoreChips += bonus.BonusChipsPerKnockout;
-                    if (bonus.BonusCoinsPerKnockout != 0) Coins += bonus.BonusCoinsPerKnockout;
-                    Debug.Log($"[Prototype] Knockout! {marble.name}. Targets left: {TargetsRemaining}. Score: {ScoreChips} x {ScoreMult}");
-                    marble.BeginDespawn();   // bola keluar arena hilang setelah skor dicatat
+                    if (bonus.BonusCoinsPerKnockout != 0)
+                    {
+                        Coins += bonus.BonusCoinsPerKnockout;
+                        PlayerProgress.Coins = Coins;
+                    }
+
+                    Debug.Log($"[Flow2] Knockout {marble.name}. Score {ScoreChips} x {ScoreMult}");
+                    marble.BeginDespawn();
                 }
                 else if (marble.IsKnockedOut)
                 {
-                    marble.BeginDespawn();   // sisa bola dari tembakan sebelumnya
+                    marble.BeginDespawn();
                 }
-            }
-
-            // 4. Menang jika skor total (Chips x Mult) mencapai target skor; kalah jika tembakan habis
-            int finalScore = ScoreChips * ScoreMult;
-            if (finalScore >= TargetScore)
-            {
-                WinLevel(finalScore);   // set IsSettling=true: blokir tembakan selama jeda lanjut level
-                // jangan reset IsSettling
-            }
-            else
-            {
-                if (ShotsLeft <= 0)
-                {
-                    IsGameOver = true;
-                    Debug.Log($"[Prototype] GAME OVER. Targets left: {TargetsRemaining}. Score: {finalScore} / {TargetScore}");
-                }
-                IsSettling = false;
             }
         }
 
-        // Target skor terpenuhi: catat menang, beri bonus koin, lanjut ke level berikutnya
-        void WinLevel(int finalScore)
+        // ---------------- LEVEL CLEAR -> FLOW 3 ----------------
+        void LevelClear(int finalScore)
         {
             if (IsLevelComplete) return;
             IsLevelComplete = true;
-            IsSettling = true;             // blokir tembakan baru
-            Coins += 4 + ShotsLeft;        // bonus koin menang + sisa tembakan
-            Debug.Log($"[Prototype] LEVEL CLEAR! Score {finalScore} >= Target {TargetScore}. Level {Level}. Coins: {Coins}");
 
-            if (Level >= MaxLevel)
+            // Flow 3: [LEVEL CLEAR OVERLAY] Hitung Koin
+            int levelReward = IsBossLevel ? 6 : 4;
+            int shotBonus = ShotsLeft;                        // $1 / sisa shot
+            int interest = PlayerProgress.Coins / 5;          // $1 / $5 tabungan
+
+            PlayerProgress.Coins += levelReward + shotBonus + interest;
+            PlayerProgress.Savings = PlayerProgress.Coins;
+            PlayerProgress.Level = Level;
+            Coins = PlayerProgress.Coins;
+
+            AllLevelsComplete = Level >= MaxLevel && !PlayerProgress.Endless;
+            Debug.Log($"[Flow3] LEVEL CLEAR. Score {finalScore}/{TargetScore}. " +
+                      $"Koin: +{levelReward} level +{shotBonus} shot +{interest} bunga = {Coins}");
+
+            SetState(GameFlowState.LevelClear);
+            Sentils.UI.FlowOverlayUI.ShowLevelClear(finalScore, levelReward, shotBonus, interest, Coins);
+        }
+
+        /// <summary>Dipanggil tombol LANJUT di Level Clear Overlay.</summary>
+        public void ContinueAfterLevelClear()
+        {
+            if (State != GameFlowState.LevelClear) return;
+
+            if (AllLevelsComplete)
             {
-                AllLevelsComplete = true;
-                Debug.Log($"[Prototype] ALL LEVELS COMPLETE! Level {Level}/{MaxLevel}.");
-                return;                    // level terakhir: tidak ada level berikutnya
+                SetState(GameFlowState.Victory);
+                Sentils.UI.FlowOverlayUI.ShowVictory();
+                return;
             }
 
-            // Lanjut ke level berikutnya setelah jeda singkat
-            StartCoroutine(AdvanceAfterDelay());
+            PlayerProgress.GenerateShop();
+            SetState(GameFlowState.PostLevelShop);
+            Sentils.UI.FlowOverlayUI.ShowShop();
         }
 
-        IEnumerator AdvanceAfterDelay()
+        /// <summary>Dipanggil tombol LANJUT di Toko Bocah -> kembali ke STATE 1 level berikutnya.</summary>
+        public void ContinueFromShop()
         {
-            yield return new WaitForSeconds(NextLevelDelay);
-            GoToNextLevel();
+            PlayerProgress.Level = Level + 1;
+            PlayerProgress.Coins = Coins;
+            ReloadScene();
         }
 
-        // Naik ke level berikutnya: simpan progres lalu muat ulang scene (memulihkan target & reset arena)
-        public void GoToNextLevel()
+        /// <summary>Lanjut Endless dari Victory Screen (Flow 3, Set Flag: Endless = True).</summary>
+        public void ContinueEndless()
         {
-            int nextLevel = Mathf.Clamp(Level + 1, 1, Mathf.Max(1, MaxLevel));
-            pendingLevel = nextLevel;
-            pendingCoins = Coins;
+            PlayerProgress.Endless = true;
+            PlayerProgress.Level = Mathf.Max(Level, MaxLevel);
+            PlayerProgress.Coins = Coins;
+            PlayerProgress.GenerateShop();
+            SetState(GameFlowState.PostLevelShop);
+            Sentils.UI.FlowOverlayUI.ShowShop();
+        }
 
+        void GameOverSequence(int finalScore)
+        {
+            IsGameOver = true;
+            Debug.Log($"[Flow2] GAME OVER. Score {finalScore}/{TargetScore}, shots {ShotsLeft}");
+            SetState(GameFlowState.GameOver);
+            Sentils.UI.FlowOverlayUI.ShowGameOver(finalScore, TargetScore);
+        }
+
+        // ---------------- AKSI PEMAIN: GESER / PAUSE ----------------
+        /// <summary>(Klik Tombol Geser) -> {Geser > 0?} -> [Pindah Posisi].</summary>
+        public bool TryMovePosition()
+        {
+            if (State != GameFlowState.PlayerTurn || MovesLeft <= 0) return false;
+            if (Slingshot == null || Slingshot.LaunchOrigin == null || Arena == null) return false;
+
+            MovesLeft--;
+            moveSlot = (moveSlot + 1) % 3;
+            float[] offsets = { -1.6f, 0f, 1.6f };
+            Vector3 c = Arena.Center;
+            float z = c.z - Arena.Radius + 0.9f;
+
+            Slingshot.LaunchOrigin.position =
+                new Vector3(c.x + offsets[moveSlot], launchHome.y, z);
+
+            Debug.Log($"[Flow2] Pindah posisi #{moveSlot + 1}. Geser tersisa: {MovesLeft}");
+            return true;
+        }
+
+        public void PauseGame()
+        {
+            if (State == GameFlowState.Paused) return;
+            stateBeforePause = State;
+            Time.timeScale = 0f;
+            SetState(GameFlowState.Paused);
+            Sentils.UI.FlowOverlayUI.ShowPause();
+        }
+
+        public void ResumeGame()
+        {
+            if (State != GameFlowState.Paused) return;
+            Time.timeScale = 1f;
+            Sentils.UI.FlowOverlayUI.HideAll();
+            SetState(stateBeforePause);
+        }
+
+        public void RetryRun()
+        {
+            Time.timeScale = 1f;
+            PlayerProgress.Level = Level;
+            PlayerProgress.Coins = Coins;
+            ReloadScene();
+        }
+
+        public void MainMenu()
+        {
+            Time.timeScale = 1f;
+            PlayerProgress.Reset();
+            ReloadScene();
+        }
+
+        void ReloadScene()
+        {
             var scene = SceneManager.GetActiveScene();
-            Debug.Log($"[Prototype] Lanjut ke level {nextLevel}.");
-            if (scene.buildIndex >= 0)
-                SceneManager.LoadScene(scene.buildIndex);
-            else
-                SceneManager.LoadScene(scene.name);
+            if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex);
+            else SceneManager.LoadScene(scene.name);
         }
     }
 }
