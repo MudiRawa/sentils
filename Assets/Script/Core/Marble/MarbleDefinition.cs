@@ -24,6 +24,8 @@ namespace Sentils.Gameplay
         public GameObject[] ModelVariants;
         [Tooltip("Skala tambahan kalau ukuran FBX belum pas (1 = apa adanya).")]
         public float ModelScale = 1f;
+        [Tooltip("Gambar ikon di UI Inventory & Toko (dibuat otomatis: Sentils > Kelereng > Buat Ikon Kelereng).")]
+        public Sprite Icon;
 
         [Header("Fallback warna (dipakai kalau ModelPrefab kosong)")]
         public bool UseTint = true;

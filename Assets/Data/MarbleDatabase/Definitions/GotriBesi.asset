@@ -19,7 +19,9 @@ MonoBehaviour:
   Description: Daya dorong (knockback) masif; memberi +35 Poin setiap menabrak kelereng
     target.
   ModelPrefab: {fileID: 5120348749906920788, guid: 10911df4c4e5bf141b2d0eab8a420b9f, type: 3}
+  ModelVariants: []
   ModelScale: 1
+  Icon: {fileID: 21300000, guid: 8301c60f3efcf4647b304af104bc7a43, type: 3}
   UseTint: 1
   Tint: {r: 0.3, g: 0.32, b: 0.38, a: 1}
   Mass: 2.5

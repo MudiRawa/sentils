@@ -10,7 +10,7 @@ namespace Sentils.UI
 {
     /// <summary>
     /// UI runtime untuk Figma Flow 2 (Pause Menu) dan Flow 3 (Level Clear Overlay,
-    /// Victory Screen, Toko Bocah, Game Over). Dibuat lewat kode (seperti InventoryUI)
+    /// Victory Screen, Toko Bocah, Game Over). Dibuat lewat kode seperti MarblePickerUI
     /// supaya tidak perlu merakit scene manual dan selamat dari reload scene.
     /// </summary>
     public class FlowOverlayUI : MonoBehaviour
@@ -187,7 +187,7 @@ namespace Sentils.UI
                 bool used = filled && PlayerProgress.IsKarungUsed(i);
                 string label = !filled ? "KOSONG"
                     : PlayerProgress.MarbleName(PlayerProgress.Karung[i]) + (used ? " (USED)" : "");
-                instance.AddButton(p, label,
+                var btnK = instance.AddButton(p, label,
                     () =>
                     {
                         if (!filled)
@@ -211,7 +211,7 @@ namespace Sentils.UI
                 int slot = i;
                 bool filled = i < PlayerProgress.Artifacts.Count;
                 var label = filled ? PlayerProgress.ArtifactName(PlayerProgress.Artifacts[i]) : "KOSONG";
-                instance.AddButton(p, label,
+                var btnJ = instance.AddButton(p, label,
                     () => instance.SellArtifact(slot),
                     -405f + i * 270f, -300f, 250f, 58f, filled ? Card : Dim);
             }
@@ -230,7 +230,8 @@ namespace Sentils.UI
             string name = PlayerProgress.MarbleName(type);
             string effect = MarbleDatabase.Get(type).Description;
             int price = PlayerProgress.MarblePrice(type);
-            AddShopCardBase(parent, name, effect, price, x, y, PlayerProgress.ShopMarbleSold[slot], () => BuyMarble(slot, type));
+            var card = AddShopCardBase(parent, name, effect, price, x, y, PlayerProgress.ShopMarbleSold[slot], () => BuyMarble(slot, type),
+                KelerengIkon.Get(type));
         }
 
         void AddShopCard(Transform parent, int slot, ArtefakType type, float x, float y)
@@ -238,11 +239,11 @@ namespace Sentils.UI
             string name = PlayerProgress.ArtifactName(type);
             string effect = PlayerProgress.ArtifactEffect(type);
             int price = PlayerProgress.ArtifactBuyPrice(type);
-            AddShopCardBase(parent, name, effect, price, x, y, PlayerProgress.ShopArtifactSold[slot], () => BuyArtifact(slot, type),
+            var card = AddShopCardBase(parent, name, effect, price, x, y, PlayerProgress.ShopArtifactSold[slot], () => BuyArtifact(slot, type),
                 ArtefakIkon.Get(type));
         }
 
-        void AddShopCardBase(Transform parent, string name, string effect, int price, float x, float y, bool sold, Action buy, Sprite ikon = null)
+        RectTransform AddShopCardBase(Transform parent, string name, string effect, int price, float x, float y, bool sold, Action buy, Sprite ikon = null)
         {
             var card = NewRect("Card", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f));
@@ -269,13 +270,10 @@ namespace Sentils.UI
                 var gambar = ArtefakIkon.Pasang(card, ikon, new Vector2(0f, 0.5f), new Vector2(64f, 0f), new Vector2(105f, 105f));
                 if (sold && gambar != null) gambar.color = new Color(1f, 1f, 1f, 0.45f);
             }
-            AddText(card, name, 28f, Cream, TextAlignmentOptions.TopLeft, -10f + geser, 42f, 480f - geser * 2f, 34f);
-            // Deskripsi panjang: tampilkan teks utuh, font mengecil otomatis supaya tidak terpotong.
-            var desc = AddText(card, effect, 18f, Dim, TextAlignmentOptions.TopLeft, -10f + geser, -6f, 480f - geser * 2f, 62f);
-            desc.enableAutoSizing = true;
-            desc.fontSizeMin = 10f;
-            desc.fontSizeMax = 18f;
-            AddText(card, sold ? "TERJUAL" : $"BELI {PlayerProgress.Rupiah(price)}", 22f, sold ? Dim : Gold, TextAlignmentOptions.BottomRight, 130f, -52f, 240f, 28f);
+            AddText(card, name, 28f, Cream, TextAlignmentOptions.TopLeft, -10f + geser, 40f, 480f - geser * 2f, 36f);
+            AddText(card, Truncate(effect, 88 - (int)(geser * 0.4f)), 18f, Dim, TextAlignmentOptions.TopLeft, -10f + geser, -4f, 480f - geser * 2f, 50f);
+            AddText(card, sold ? "TERJUAL" : $"BELI {PlayerProgress.Rupiah(price)}", 24f, sold ? Dim : Gold, TextAlignmentOptions.BottomRight, 130f, -46f, 240f, 34f);
+            return card;
         }
 
         void BuyMarble(int slot, MarbleType type)
@@ -505,6 +503,13 @@ namespace Sentils.UI
             rt.anchorMax = max;
             rt.pivot = pivot;
             return rt;
+        }
+
+        static string Truncate(string text, int max)
+        {
+            if (string.IsNullOrEmpty(text)) return "-";
+            text = text.Replace("\n", " ");
+            return text.Length <= max ? text : text.Substring(0, max) + "...";
         }
 
         static Sprite MakeRoundedSprite(int size, float radius)

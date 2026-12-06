@@ -327,6 +327,8 @@ namespace Sentils.UI
                     var imgKosong = marbleButtons[i] != null ? marbleButtons[i].GetComponent<Image>() : null;
                     if (imgKosong != null) imgKosong.color = Card;
                     if (marbleButtons[i] != null) marbleButtons[i].interactable = false;
+                    if (marbleButtons[i] != null) ArtefakIkon.Pasang(marbleButtons[i].transform, null, new Vector2(0f, 0.5f), Vector2.zero, Vector2.one);
+                    TataKartuKelereng(marbleTitles[i], marbleEffects[i], false);
                     continue;
                 }
 
@@ -339,30 +341,40 @@ namespace Sentils.UI
                 if (marbleEffects[i] != null)
                     marbleEffects[i].text = used
                         ? "Sudah dipakai level ini - hilang di level berikutnya"
-                        : Truncate(def.Description, 96);
+                        : def.Description;
 
                 var img = marbleButtons[i] != null ? marbleButtons[i].GetComponent<Image>() : null;
                 if (img != null) img.color = used ? Dim : (i == selected ? Teal : Card);
                 // kartu terpilih (teal) -> teks efek krem supaya terbaca
                 if (marbleEffects[i] != null) marbleEffects[i].color = !used && i == selected ? Cream : Dim;
                 if (marbleButtons[i] != null) marbleButtons[i].interactable = !used;
+
+                // ikon kelereng di kiri kartu + panel detail saat kursor di atas kartu
+                if (marbleButtons[i] != null)
+                {
+                    var kartuK = marbleButtons[i].transform;
+                    var ik = KelerengIkon.Get(type);
+                    var gb = ArtefakIkon.Pasang(kartuK, ik, new Vector2(0f, 0.5f), new Vector2(66f, 0f), new Vector2(104f, 104f));
+                    if (gb != null) gb.color = used ? new Color(1f, 1f, 1f, 0.4f) : Color.white;
+                    TataKartuKelereng(marbleTitles[i], marbleEffects[i], ik != null);
+                    int s = i;
+                    var hv = InfoHover.Pasang(kartuK.gameObject);
+                    hv.PunyaSendiri = true;
+                    hv.Kelereng = () => s < PlayerProgress.Karung.Count ? PlayerProgress.Karung[s] : (MarbleType?)null;
+                }
             }
 
             for (int i = 0; i < artifactLabels.Length; i++)
             {
                 if (artifactLabels[i] == null) continue;
-                artifactLabels[i].text = i < PlayerProgress.Artifacts.Count
-                    ? PlayerProgress.ArtifactName(PlayerProgress.Artifacts[i]) + "\n" +
-                      Truncate(PlayerProgress.ArtifactEffect(PlayerProgress.Artifacts[i]), 48)
-                    : "KOSONG";
+                bool terisi = i < PlayerProgress.Artifacts.Count;
+                artifactLabels[i].text = terisi ? PlayerProgress.ArtifactName(PlayerProgress.Artifacts[i]) : "KOSONG";
 
-                // ikon artefak di kiri kartu, teks digeser ke kanan
-                Sprite ikon = i < PlayerProgress.Artifacts.Count ? ArtefakIkon.Get(PlayerProgress.Artifacts[i]) : null;
+                // ikon artefak di kiri kartu, nama di kanan, tombol DETAIL -> popup penjelasan
+                Sprite ikon = terisi ? ArtefakIkon.Get(PlayerProgress.Artifacts[i]) : null;
                 var kartu = artifactLabels[i].transform.parent;
-                ArtefakIkon.Pasang(kartu, ikon, new Vector2(0f, 0.5f), new Vector2(48f, 0f), new Vector2(80f, 80f));
-                var trt = artifactLabels[i].rectTransform;
-                trt.anchoredPosition = new Vector2(ikon != null ? 40f : 0f, trt.anchoredPosition.y);
-                trt.sizeDelta = new Vector2(ikon != null ? 190f : 270f, trt.sizeDelta.y);
+                ArtefakIkon.Pasang(kartu, ikon, new Vector2(0f, 0.5f), new Vector2(44f, 0f), new Vector2(68f, 68f));
+                TataKartuJimat(artifactLabels[i], kartu, terisi, i);
             }
 
             RefreshCoinsLabel();
@@ -393,6 +405,13 @@ namespace Sentils.UI
                 var label = slot.Find("Label")?.GetComponent<TMP_Text>();
                 var plus = slot.Find("Medallion/Plus")?.GetComponent<TMP_Text>();
                 var medallion = slot.Find("Medallion")?.GetComponent<Image>();
+                if (medallion != null)
+                {
+                    int sm = i;
+                    var hm = InfoKlik.Pasang(medallion.gameObject);
+                    hm.PunyaSendiri = true;
+                    hm.Artefak = () => sm < PlayerProgress.Artifacts.Count ? PlayerProgress.Artifacts[sm] : (ArtefakType?)null;
+                }
 
                 bool filled = i < PlayerProgress.Artifacts.Count;
                 if (filled)
@@ -420,6 +439,64 @@ namespace Sentils.UI
                     if (plus != null) plus.enabled = true;
                 }
             }
+        }
+
+        // kartu karung (390x165): ikon kiri, nama 1 baris (mengecil otomatis), efek maks 3 baris + "..."
+        static void TataKartuKelereng(TextMeshProUGUI judul, TextMeshProUGUI efek, bool adaIkon)
+        {
+            float x = adaIkon ? 62f : 0f, lebar = adaIkon ? 236f : 356f;
+            if (judul != null)
+            {
+                var r = judul.rectTransform;
+                r.anchoredPosition = new Vector2(x, 48f); r.sizeDelta = new Vector2(lebar, 36f);
+                judul.enableAutoSizing = true; judul.fontSizeMin = 15f; judul.fontSizeMax = 24f;
+                judul.textWrappingMode = TextWrappingModes.NoWrap; judul.overflowMode = TextOverflowModes.Ellipsis;
+                judul.alignment = TextAlignmentOptions.MidlineLeft;
+            }
+            if (efek != null)
+            {
+                var r = efek.rectTransform;
+                r.anchoredPosition = new Vector2(x, -18f); r.sizeDelta = new Vector2(lebar, 92f);
+                efek.enableAutoSizing = false; efek.fontSize = 16f; efek.lineSpacing = -8f;
+                efek.textWrappingMode = TextWrappingModes.Normal; efek.overflowMode = TextOverflowModes.Ellipsis;
+                efek.alignment = TextAlignmentOptions.TopLeft;
+            }
+        }
+
+        // kartu rak jimat (290x95): ikon kiri, nama 1 baris, tombol DETAIL di bawah nama
+        static void TataKartuJimat(TextMeshProUGUI label, Transform kartu, bool terisi, int slot)
+        {
+            var r = label.rectTransform;
+            r.anchoredPosition = new Vector2(terisi ? 36f : 0f, terisi ? 16f : 0f);
+            r.sizeDelta = new Vector2(terisi ? 190f : 270f, terisi ? 34f : 80f);
+            label.enableAutoSizing = true; label.fontSizeMin = 14f; label.fontSizeMax = 22f;
+            label.textWrappingMode = TextWrappingModes.NoWrap; label.overflowMode = TextOverflowModes.Ellipsis;
+            label.alignment = terisi ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center;
+
+            var tombol = kartu.Find("Tombol_Detail");
+            if (tombol == null)
+            {
+                var go = new GameObject("Tombol_Detail", typeof(RectTransform), typeof(Image), typeof(Button));
+                go.transform.SetParent(kartu, false);
+                tombol = go.transform;
+                var tr = (RectTransform)tombol;
+                tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0.5f);
+                tr.anchoredPosition = new Vector2(-4f, -22f); tr.sizeDelta = new Vector2(112f, 30f);
+                var img = go.GetComponent<Image>();
+                img.sprite = instance != null ? instance.rounded : null; img.type = Image.Type.Sliced; img.color = Teal;
+                go.GetComponent<Button>().targetGraphic = img;
+                var tx = new GameObject("Teks", typeof(RectTransform), typeof(TextMeshProUGUI));
+                tx.transform.SetParent(tombol, false);
+                var trt = (RectTransform)tx.transform; trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+                trt.offsetMin = trt.offsetMax = Vector2.zero;
+                var t = tx.GetComponent<TextMeshProUGUI>();
+                t.text = "DETAIL"; t.fontSize = 16f; t.fontStyle = FontStyles.Bold; t.color = Cream;
+                t.alignment = TextAlignmentOptions.Center; t.raycastTarget = false;
+            }
+            tombol.gameObject.SetActive(terisi);
+            var k = InfoKlik.Pasang(tombol.gameObject);
+            k.PunyaSendiri = true;
+            k.Artefak = () => slot < PlayerProgress.Artifacts.Count ? PlayerProgress.Artifacts[slot] : (ArtefakType?)null;
         }
 
         static void RefreshPreviewLabel()
