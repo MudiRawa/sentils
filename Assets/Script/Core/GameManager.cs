@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -20,17 +21,35 @@ namespace Sentils.Gameplay
         public Arena Arena;
         public SlingshotController Slingshot;
 
+        [Header("Penataan Kelereng")]
+        [Tooltip("Acak posisi kelereng target tiap level.")]
+        public bool RandomizeMarbleLayout = true;
+        [Range(0.2f, 0.8f)]
+        [Tooltip("Radius sebaran sebagai bagian dari jari-jari arena (0.5 = setengah arena).")]
+        public float MarbleSpread = 0.5f;
+        [Min(0f)]
+        [Tooltip("Celah kosong minimum antar kelereng (meter).")]
+        public float MarbleMinGap = 0.12f;
+
         // Pengaturan tembakan
         public int MaxShots = 4;
         public float SettleTime = 1.2f;
-        public float BaseTargetScore = 100f;
-        public int BossTargetBonus = 100;
+        // Target skor per level (index 0 = level 1). Level setelah daftar ini
+        // (endless) dikali EndlessTargetGrowth tiap level.
+        public int[] LevelTargetScores = { 300, 650, 1100, 2000, 3500, 6000 };
+        public float EndlessTargetGrowth = 1.8f;
 
         // Status level (dibaca HudController)
         public int ShotsLeft;
+        // Chips & Mult berlaku PER TEMBAKAN: direset tiap nembak, lalu skor tembakan
+        // (Chips x Mult) ditambahkan ke TotalScore.
         public int ScoreChips;
         public int ScoreMult = 1;
+        public int TotalScore;
         public int TargetsRemaining;
+
+        // Kelereng yang sudah ditabrak Gaco pada tembakan ini (tabrakan beruntun).
+        readonly HashSet<int> hitMarblesThisShot = new HashSet<int>();
 
         // Status hasil level
         public bool IsLevelComplete;
@@ -40,7 +59,7 @@ namespace Sentils.Gameplay
 
         // Data level
         public int TargetScore = 100;
-        public int Coins = 4;
+        public int Coins;
         public int MovesLeft = 2;
         public int Level = 1;
         public int MaxLevel = 6;
@@ -128,23 +147,35 @@ namespace Sentils.Gameplay
             SetState(GameFlowState.LevelSetup);
 
             IsBossLevel = BossModifierSystem.IsBossLevelFor(Level);
-            TargetScore = Mathf.RoundToInt(BaseTargetScore + Mathf.Max(0, Level - 1) * 50f) +
-                          (IsBossLevel ? BossTargetBonus : 0);
+            TargetScore = TargetForLevel(Level);
 
             ShotsLeft = MaxShots;
             MovesLeft = 2;
             ScoreChips = 0;
             ScoreMult = 1;
+            TotalScore = 0;
 
             // Boss Modifier: level kelipatan 3 -> pilih 1 secara acak & terapkan.
             // Dipanggil sebelum CountTargets supaya Kelereng Raja ikut terhitung.
             BossModifierSystem.OnLevelSetup(Level, Arena, Slingshot);
+
+            // Tata ulang kelereng target secara acak (dibatasi supaya tidak menyebar),
+            // setelah boss modifier supaya tidak menimpa Kelereng Raja / batu penghalang.
+            if (RandomizeMarbleLayout && Arena != null)
+                MarbleLayout.Randomize(Arena, MarbleSpread, MarbleMinGap);
 
             TargetsRemaining = CountTargets();
             IsLevelComplete = false;
             IsGameOver = false;
             AllLevelsComplete = false;
             moveSlot = 0;
+
+            // Kelereng belian yang dipakai di level sebelumnya hilang di level ini.
+            // (Retry level yang sama tidak membuangnya.)
+            PlayerProgress.ConsumeUsedMarbles(Level);
+
+            // Jimat: reset state per level & per tembakan (juga menandai semua kelereng belum USED).
+            ArtefakSystem.OnLevelSetup();
 
             if (Slingshot != null && Slingshot.LaunchOrigin != null)
                 Slingshot.LaunchOrigin.position = launchHome;
@@ -172,10 +203,48 @@ namespace Sentils.Gameplay
             return count;
         }
 
+        /// <summary>
+        /// Target skor level: tabel LevelTargetScores untuk level 1..N,
+        /// setelah itu (endless) dikali <see cref="EndlessTargetGrowth"/> per level.
+        /// </summary>
+        public int TargetForLevel(int level)
+        {
+            if (LevelTargetScores == null || LevelTargetScores.Length == 0) return 0;
+
+            int index = Mathf.Clamp(level - 1, 0, LevelTargetScores.Length - 1);
+            float target = LevelTargetScores[index];
+            if (level > LevelTargetScores.Length)
+                target *= Mathf.Pow(EndlessTargetGrowth, level - LevelTargetScores.Length);
+            return Mathf.RoundToInt(target);
+        }
+
         // ---------------- STATE 2 -> 3 -> 4 -> CEK ----------------
         void HandleShotFired()
         {
             if (State != GameFlowState.PlayerTurn) return;
+
+            // Tiap tembakan mulai lagi dari dasar: Chips 0 & Mult 1.
+            // Artefak (OnShotStart) menambahkan bonus di atas nilai dasar ini.
+            ScoreChips = 0;
+            ScoreMult = 1;
+            hitMarblesThisShot.Clear();
+
+            // Jimat: event OnShotStart dipanggil SEBELUM ShotsLeft dikurangi
+            // (Uang Logam Rp100 butuh tahu ini adalah shot terakhir).
+            float power = Slingshot != null ? Slingshot.LastShotPower01 : 0f;
+            ArtefakSystem.OnShotStart(ShotsLeft, power);
+            if (Slingshot != null)
+            {
+                PlayerProgress.MarkKarungUsed(Slingshot.SelectedType);
+
+                // Kelereng belian habis dipakai level ini -> otomatis balik ke Default.
+                if (PlayerProgress.IsKarungUsed(PlayerProgress.SelectedKarungIndex))
+                {
+                    PlayerProgress.SelectedKarungIndex = Mathf.Max(0, PlayerProgress.Karung.IndexOf(MarbleType.Default));
+                    Slingshot.SelectedType = MarbleType.Default;
+                    Sentils.UI.InventoryUI.RefreshAll();
+                }
+            }
 
             ShotsLeft = Mathf.Max(0, ShotsLeft - 1);
             Debug.Log("[Flow2] Shot fired. Shots left: " + ShotsLeft);
@@ -217,14 +286,23 @@ namespace Sentils.Gameplay
             SetState(GameFlowState.ShotScoring);
             ScoreKnockouts();
 
+            // Jimat: hitung efek akhir tembakan (Batu Kerikil, Koin Kerokan, Kaleng Khong Guan,
+            // Lensa Pembesar, Piala Plastik, Benang Kasur) sebelum skor akhir dihitung.
+            ArtefakSystem.OnShotEnd();
+
             // Boss Modifier "Lingkaran Membesar": tiap tembakan selesai, Garis Kapur +15%.
             // Dijalankan setelah scoring supaya tidak mempengaruhi knockout tembakan ini.
             BossModifierSystem.OnShotCompleted();
 
             SetState(GameFlowState.EndOfTurnCheck);
-            int rawScore = ScoreChips * ScoreMult;
+            // Skor tembakan ini = Chips x Mult + bonus faktor skor dari jimat,
+            // lalu diakumulasikan ke TotalScore level.
+            int shotScore = ScoreChips * ScoreMult + ArtefakSystem.BonusScore;
+            TotalScore += shotScore;
+            Debug.Log($"[Flow2] Shot score {ScoreChips} x {ScoreMult} + {ArtefakSystem.BonusScore} = {shotScore}. Total {TotalScore}/{TargetScore}");
+
             // Boss Modifier "Kelereng Raja": skor terkunci (0) sebelum Kelereng Raja keluar lingkaran.
-            int finalScore = BossModifierSystem.ApplyScoreLock(rawScore);
+            int finalScore = BossModifierSystem.ApplyScoreLock(TotalScore);
 
             if (finalScore >= TargetScore)
             {
@@ -236,7 +314,10 @@ namespace Sentils.Gameplay
             }
             else
             {
-                // {Shot > 0 & Skor < Target} -> kembali ke STATE 2
+                // {Shot > 0 & Skor < Target} -> kembali ke STATE 2.
+                // Kelereng siap ditembak lagi: Mult di UI kembali ke default (1).
+                ScoreChips = 0;
+                ScoreMult = 1;
                 SetState(GameFlowState.PlayerTurn);
             }
         }
@@ -250,8 +331,14 @@ namespace Sentils.Gameplay
                 {
                     marble.IsKnockedOut = true;
                     TargetsRemaining = Mathf.Max(0, TargetsRemaining - 1);
-                    ScoreChips += 10;
-                    ScoreMult += 1;
+                    ScoreChips += 50;   // 1 kelereng keluar = 50 poin dasar (belum dikali Mult)
+                    // Mult +2 biasanya sudah diberikan saat kelereng keluar arena
+                    // (NotifyTargetLeftArena). Ini cadangan kalau belum sempat.
+                    if (!marble.MultAwarded)
+                    {
+                        marble.MultAwarded = true;
+                        ScoreMult += 2;
+                    }
 
                     var bonus = MarbleDatabase.Get(ShotMarble.CurrentShotType);
                     if (bonus.BonusChipsPerKnockout != 0) ScoreChips += bonus.BonusChipsPerKnockout;
@@ -261,6 +348,10 @@ namespace Sentils.Gameplay
                         PlayerProgress.Coins = Coins;
                     }
 
+                    // Jimat: Pecahan Genteng (+10 Chips permanen) & Tutup Botol Limun (+50 Chips
+                    // kalau ini knockout pertama tanpa Gaco menyentuh dinding dulu).
+                    ArtefakSystem.OnKnockout();
+
                     Debug.Log($"[Flow2] Knockout {marble.name}. Score {ScoreChips} x {ScoreMult}");
                     marble.BeginDespawn();
                 }
@@ -269,6 +360,35 @@ namespace Sentils.Gameplay
                     marble.BeginDespawn();
                 }
             }
+        }
+
+        /// <summary>
+        /// Dipanggil ShotMarble tiap kali Gaco membentur kelereng lain.
+        /// Tabrakan beruntun: kelereng pertama tidak memberi Mult, tiap kelereng
+        /// berikutnya (yang berbeda) +1 Mult. Kelereng yang sama tidak dihitung dua kali.
+        /// </summary>
+        public void RegisterMarbleHit(Marble other)
+        {
+            if (other == null) return;
+            if (!hitMarblesThisShot.Add(other.GetInstanceID())) return;
+
+            if (hitMarblesThisShot.Count > 1) ScoreMult += 1;
+            Debug.Log($"[Flow2] Tabrakan beruntun {hitMarblesThisShot.Count} kelereng. Mult {ScoreMult}");
+        }
+
+        /// <summary>
+        /// Dipanggil Marble saat target pertama kali keluar arena.
+        /// Mult +2 langsung diberikan supaya angka Mult di HUD berubah saat itu juga
+        /// (poin 50 tetap dihitung saat scoring di akhir tembakan).
+        /// </summary>
+        public void NotifyTargetLeftArena(Marble marble)
+        {
+            if (marble == null || marble.MultAwarded) return;
+            if (State != GameFlowState.PhysicsResolution) return;
+
+            marble.MultAwarded = true;
+            ScoreMult += 2;
+            Debug.Log($"[Flow2] {marble.name} keluar arena. Mult +2 -> {ScoreMult}");
         }
 
         // ---------------- LEVEL CLEAR -> FLOW 3 ----------------

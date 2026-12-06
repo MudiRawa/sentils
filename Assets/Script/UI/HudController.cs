@@ -1,4 +1,3 @@
-using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,8 +24,7 @@ namespace Sentils.UI
         private TMP_Text scoreMax;
         private RectTransform scoreFill;
 
-        // Chips dan Mult
-        private TMP_Text chipsValue;
+        // Mult
         private TMP_Text multValue;
 
         // Jumlah tembakan
@@ -48,12 +46,12 @@ namespace Sentils.UI
 
         // Nilai terakhir yang ditampilkan: teks hanya diganti kalau nilainya berubah
         private int cachedShots = -1;
-        private int cachedChips = -1;
         private int cachedMult = -1;
         private int cachedCoins = -1;
         private int cachedMoves = -1;
         private int cachedLevel = -1;
         private int cachedTarget = -1;
+        private int cachedScoreMax = -1;
         private int cachedScore = -1;
         private float cachedProgress = -1f;
         private float cachedPower = -1f;
@@ -143,7 +141,7 @@ namespace Sentils.UI
             UpdateLevel();
             UpdateTarget();
             UpdateScore();
-            UpdateChipsAndMult();
+            UpdateMult();
             UpdateShots();
             UpdateMoney();
             UpdateMoves();
@@ -186,7 +184,7 @@ namespace Sentils.UI
 
                 Transform chipsCard = sidebar.Find("Chips_Card");
                 if (chipsCard != null)
-                    chipsValue = GetText(chipsCard, "Value");
+                    chipsCard.gameObject.SetActive(false);   // tidak ada Chips lagi: hanya Total Poin, Mult, & Uang
 
                 Transform multCard = sidebar.Find("Mult_Card");
                 if (multCard != null)
@@ -276,10 +274,10 @@ namespace Sentils.UI
             }
         }
 
-        // Skor sekarang (Chips x Mult) dan bar progres ke skor target
+        // Skor level sekarang (akumulasi Chips x Mult tiap tembakan) dan bar progres ke skor target
         private void UpdateScore()
         {
-            int currentScore = gameManager.ScoreChips * gameManager.ScoreMult;
+            int currentScore = gameManager.TotalScore;
 
             if (scoreValue != null && currentScore != cachedScore)
             {
@@ -287,9 +285,10 @@ namespace Sentils.UI
                 cachedScore = currentScore;
             }
 
-            if (scoreMax != null && gameManager.TargetScore != cachedTarget)
+            if (scoreMax != null && gameManager.TargetScore != cachedScoreMax)
             {
                 scoreMax.text = "/ " + gameManager.TargetScore;
+                cachedScoreMax = gameManager.TargetScore;
             }
 
             if (scoreFill != null)
@@ -306,15 +305,9 @@ namespace Sentils.UI
             }
         }
 
-        // Angka Chips dan Mult
-        private void UpdateChipsAndMult()
+        // Angka Mult tembakan yang sedang berjalan
+        private void UpdateMult()
         {
-            if (chipsValue != null && gameManager.ScoreChips != cachedChips)
-            {
-                chipsValue.text = gameManager.ScoreChips.ToString();
-                cachedChips = gameManager.ScoreChips;
-            }
-
             if (multValue != null && gameManager.ScoreMult != cachedMult)
             {
                 multValue.text = "x" + gameManager.ScoreMult;
@@ -343,13 +336,13 @@ namespace Sentils.UI
             }
         }
 
-        // Uang ditampilkan sebagai Rp (Coins x 1000)
+        // Uang ditampilkan dalam Rupiah
         private void UpdateMoney()
         {
             if (moneyValue == null || gameManager.Coins == cachedCoins)
                 return;
 
-            moneyValue.text = "Rp " + (gameManager.Coins * 1000).ToString("N0", CultureInfo.InvariantCulture).Replace(",", ".");
+            moneyValue.text = PlayerProgress.Rupiah(gameManager.Coins);
             cachedCoins = gameManager.Coins;
         }
 

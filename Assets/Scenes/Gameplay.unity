@@ -526,7 +526,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1269,6 +1269,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.BossModifierVisual
   lantaiNormal: {fileID: 1369655841}
   lantaiBecek: {fileID: 937561908}
+  lantaiBecekFbx: {fileID: 919132149155446097, guid: 5a98d73eafce231438fde5ee5aa48e3e, type: 3}
   lantaiKeramik: {fileID: 1240785439}
   garis: {fileID: 757880625}
   garisNormal: {fileID: 4300000, guid: 61284a7fb7c3add4abdd2078da0b0f32, type: 2}
@@ -3163,6 +3164,61 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9bebccd2b1d4df040851f9c8d2d95ccb, type: 3}
   m_PrefabInstance: {fileID: 260685113}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &265005702
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 265005704}
+  - component: {fileID: 265005703}
+  m_Layer: 0
+  m_Name: GroundBrushTrail
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &265005703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265005702}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a363a133dff57b479c18782a61b4183, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sentils.VFXJuice.GroundBrushTrail
+  brushTexture: {fileID: 2800000, guid: a4d2ae34701e3304c96affe0d6821114, type: 3}
+  brushColor: {r: 0.08, g: 0.1, b: 0.12, a: 0.32}
+  eraserColor: {r: 1, g: 0.97, b: 0.86, a: 0.45}
+  brushSize: 0.62
+  spacing: 0.14
+  liftFromFloor: 0.02
+  lifeTime: 10
+  maxStamps: 900
+  includeTargets: 1
+  modeKey: 16
+  clearKey: 17
+--- !u!4 &265005704
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265005702}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &280190336
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3334,6 +3390,18 @@ PrefabInstance:
     - target: {fileID: 1931304019632764776, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1942786333420384660, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 308
+      objectReference: {fileID: 0}
+    - target: {fileID: 1942786333420384660, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 1942786333420384660, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -467.5
       objectReference: {fileID: 0}
     - target: {fileID: 2085383726596211316, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -3523,6 +3591,14 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 4254115226045785427, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 272.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4254115226045785427, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -14
+      objectReference: {fileID: 0}
     - target: {fileID: 4283039241595317463, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
       propertyPath: m_text
       value: Kelereng Default (Polos)
@@ -3606,6 +3682,14 @@ PrefabInstance:
     - target: {fileID: 4798513833107443491, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4891784501290752293, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 308
+      objectReference: {fileID: 0}
+    - target: {fileID: 4891784501290752293, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5267300986896815289, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
       propertyPath: m_fontAsset
@@ -3718,6 +3802,14 @@ PrefabInstance:
     - target: {fileID: 6367348532715342835, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 6403327190136966797, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 304
+      objectReference: {fileID: 0}
+    - target: {fileID: 6403327190136966797, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6433624993289556809, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
@@ -3974,6 +4066,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 971926202223182125, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+    - {fileID: 879426849951801488, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+    - {fileID: 2307992205001128288, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+    - {fileID: 7276087330341960232, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
+    - {fileID: 9163998092427927738, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 2651431528297026108, guid: 7dad467c2cc58414fa2e3a30d0c9ff9c, type: 3}
       insertIndex: -1
@@ -4094,7 +4190,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -5320,7 +5416,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -9714,7 +9810,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -12143,7 +12239,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -13488,7 +13584,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -14921,7 +15017,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -15116,7 +15212,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -18330,7 +18426,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -20324,7 +20420,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -20752,11 +20848,12 @@ MonoBehaviour:
   Slingshot: {fileID: 1752231873}
   MaxShots: 4
   SettleTime: 0.6
-  BaseTargetScore: 100
-  BossTargetBonus: 100
+  LevelTargetScores: 2c0100008a0200004c040000d0070000ac0d000070170000
+  EndlessTargetGrowth: 1.8
   ShotsLeft: 0
   ScoreChips: 0
   ScoreMult: 1
+  TotalScore: 0
   TargetsRemaining: 0
   IsLevelComplete: 0
   IsGameOver: 0
@@ -22457,7 +22554,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1951339688
 RectTransform:
   m_ObjectHideFlags: 0
@@ -23335,7 +23432,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -23709,7 +23806,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 1741135627}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -23748,3 +23845,4 @@ SceneRoots:
   - {fileID: 815563418}
   - {fileID: 573026103}
   - {fileID: 78760932}
+  - {fileID: 265005704}

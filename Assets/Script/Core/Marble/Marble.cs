@@ -11,6 +11,8 @@ namespace Sentils.Gameplay
     {
         public bool IsTarget;
         public bool IsKnockedOut;
+        // Mult +2 sudah diberikan saat kelereng ini pertama kali keluar arena.
+        public bool MultAwarded;
 
         [Header("Hilang setelah keluar")]
         public float DespawnDelay = 0.8f;   // jeda setelah skor dihitung lalu bola hilang
@@ -104,6 +106,9 @@ namespace Sentils.Gameplay
             if (gm == null || gm.Arena == null || !gm.Arena.IsOutside(transform.position)) return;
 
             _outsideFxPlayed = true;
+
+            // Mult +2 langsung saat keluar arena supaya angka Mult di HUD ikut berubah.
+            gm.NotifyTargetLeftArena(this);
 
             Vector3 flat = transform.position - gm.Arena.Center;
             flat.y = 0f;

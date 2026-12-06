@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 namespace Sentils.UI
 {
-    // Panel pilih kelereng di bawah layar: 9 kartu (klik atau tombol 1-9) + keterangan jenis.
-    // Dibuat otomatis lewat kode saat scene jalan, tidak perlu dirakit di Inspector.
+    // Panel pilih kelereng lama di bawah layar (kini disembunyikan; pemilihan lewat InventoryUI).
+    // Tidak ada pintasan tombol angka: kelereng hanya bisa dipilih dengan klik di Inventory.
     public class MarblePickerUI : MonoBehaviour
     {
         // Dipakai SlingshotController supaya klik di panel tidak ikut menarik tembakan
@@ -182,14 +182,7 @@ namespace Sentils.UI
         {
             if (slingshot == null) return;
 
-            var kb = Keyboard.current;
-            if (kb != null)
-            {
-                var keys = new[] { kb.digit1Key, kb.digit2Key, kb.digit3Key, kb.digit4Key, kb.digit5Key,
-                                   kb.digit6Key, kb.digit7Key, kb.digit8Key, kb.digit9Key };
-                for (int i = 0; i < keys.Length && i < cards.Length; i++)
-                    if (keys[i].wasPressedThisFrame) Pick((Gameplay.MarbleType)i);
-            }
+            // Catatan: tombol angka sengaja TIDAK dipakai. Pemain memilih kelereng lewat InventoryUI.
 
             // Hover: keterangan ikut kartu yang disorot mouse
             int over = -1;
@@ -241,7 +234,7 @@ namespace Sentils.UI
 
             var type = hovered >= 0 ? (Gameplay.MarbleType)hovered : shown;
             var stats = Gameplay.MarbleDatabase.Get(type);
-            infoTitle.text = stats.Name + "   <size=70%><color=#7A7468>" + stats.Rarity + "  •  $" + stats.Price + "</color></size>";
+            infoTitle.text = stats.Name + "   <size=70%><color=#7A7468>" + stats.Rarity + "  •  " + Gameplay.PlayerProgress.Rupiah(stats.Price) + "</color></size>";
             infoBody.text = stats.Description;
         }
 

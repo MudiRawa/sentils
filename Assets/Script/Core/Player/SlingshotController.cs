@@ -17,10 +17,12 @@ namespace Sentils.Gameplay
         public LineRenderer AimLine;          // garis bidik
 
         // [JENIS KELERENG] Jenis kelereng yang ditembak berikutnya.
-        // Sementara dipilih lewat tombol 1-9 (DebugPickType). Nanti diisi sistem karung/giliran.
+        // Dipilih pemain lewat InventoryUI (klik kartu di karung), BUKAN tombol angka.
         public MarbleType SelectedType = MarbleType.Default;
 
         public float CurrentPull01 { get; private set; }   // kekuatan tarikan 0-1 (dibaca HUD)
+        /// <summary>Kekuatan tarikan pada tembakan terakhir (dibaca GameManager untuk jimat Ketapel Kayu).</summary>
+        public float LastShotPower01 { get; private set; }
 
         public event System.Action OnShotFired;            // didengar GameManager
 
@@ -42,9 +44,6 @@ namespace Sentils.Gameplay
 
         void Update()
         {
-#if UNITY_EDITOR
-            DebugPickType();   // [JENIS KELERENG] ganti jenis dengan tombol 1-9 (hanya di Editor)
-#endif
             // Flow 2: bidik hanya di STATE PlayerTurn dan masih ada tembakan.
             // Inventory yang sedang terbuka juga memblokir bidikan.
             if ((GameManager != null && !GameManager.CanShoot) || Sentils.UI.InventoryUI.IsOpen)
@@ -73,7 +72,8 @@ namespace Sentils.Gameplay
             if (mouse.leftButton.isPressed && isDragging)
             {
                 Vector3 pull = ScreenDragToWorld(dragStartScreen, mouse.position.ReadValue());
-                float maxPull = MaxSpeed / Mathf.Max(0.01f, Power);
+                // Jimat Ketapel Kayu: kecepatan maksimal naik 25%.
+                float maxPull = MaxSpeed * ArtefakSystem.MaxSpeedMultiplier / Mathf.Max(0.01f, Power);
                 if (pull.magnitude > maxPull)
                     pull = pull.normalized * maxPull;
                 CurrentPull01 = Mathf.Clamp01(pull.magnitude / Mathf.Max(0.001f, maxPull));
@@ -81,7 +81,9 @@ namespace Sentils.Gameplay
                 {
                     AimLine.SetPosition(0, LaunchOrigin.position);
                     // [JENIS KELERENG] panjang garis bidik tergantung jenis (Mata Kucing 2x lebih panjang)
-                    float aimLength = MarbleDatabase.Get(SelectedType).AimLineMultiplier;
+                    // Jimat Kapur Tulis: perpanjang 2x lipat.
+                    float aimLength = MarbleDatabase.Get(SelectedType).AimLineMultiplier *
+                                      ArtefakSystem.AimLineMultiplier;
                     AimLine.SetPosition(1, LaunchOrigin.position + pull * aimLength);
                 }
             }
@@ -90,12 +92,14 @@ namespace Sentils.Gameplay
             if (mouse.leftButton.wasReleasedThisFrame && isDragging)
             {
                 isDragging = false;
+                LastShotPower01 = CurrentPull01;   // simpan sebelum di-reset (dipakai jimat Ketapel Kayu)
                 CurrentPull01 = 0f;
                 if (AimLine != null) AimLine.enabled = false;
                 Vector3 pull = ScreenDragToWorld(dragStartScreen, mouse.position.ReadValue());
                 if (pull.sqrMagnitude < 0.05f) return;
 
-                float speed = Mathf.Clamp(pull.magnitude * Power, 0f, MaxSpeed);
+                float maxSpeed = MaxSpeed * ArtefakSystem.MaxSpeedMultiplier;
+                float speed = Mathf.Clamp(pull.magnitude * Power, 0f, maxSpeed);
                 Shoot(pull.normalized * speed);
             }
         }
@@ -105,29 +109,11 @@ namespace Sentils.Gameplay
         {
             if (LaunchOrigin == null) return;
 
-            ShotMarble.Spawn(SelectedType, LaunchOrigin.position, velocity);
+            // Jimat Lensa Pembesar: ukuran fisik semua Gaco membesar 35%.
+            ShotMarble.Spawn(SelectedType, LaunchOrigin.position, velocity, ArtefakSystem.ShotScaleMultiplier);
 
             OnShotFired?.Invoke();
         }
-
-#if UNITY_EDITOR
-        // [JENIS KELERENG] Tes di Editor: tombol 1-9 memilih jenis kelereng sesuai urutan MarbleType
-        // (1 = Default, 2 = Gotri Besi, ... 9 = Sultan). Dipanggil dari Update().
-        void DebugPickType()
-        {
-            var kb = Keyboard.current;
-            if (kb == null) return;
-
-            var keys = new[] { kb.digit1Key, kb.digit2Key, kb.digit3Key, kb.digit4Key, kb.digit5Key,
-                               kb.digit6Key, kb.digit7Key, kb.digit8Key, kb.digit9Key };
-            for (int i = 0; i < keys.Length; i++)
-            {
-                if (!keys[i].wasPressedThisFrame) continue;
-                SelectedType = (MarbleType)i;
-                Debug.Log($"[Prototype] Kelereng dipilih: {MarbleDatabase.Get(SelectedType).Name}");
-            }
-        }
-#endif
 
         // Klik pada tombol/panel UI tidak boleh memulai bidikan.
         static bool PointerOverUI()

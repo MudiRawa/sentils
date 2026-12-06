@@ -311,6 +311,8 @@ namespace Sentils.Gameplay
             if (isWall)
             {
                 _wallBounces++;
+                // Jimat Karet Gelang (+3 Mult per pantul dinding) & Koin Kerokan (hitung pantulan).
+                ArtefakSystem.OnWallBounce();
                 if (Type == MarbleType.BolaBekel)
                 {
                     AddMult(_def.BonusMultPerWallBounce);
@@ -320,9 +322,11 @@ namespace Sentils.Gameplay
 
             if (hitTarget)
             {
+                // Jimat Kotak Pensil Magnet menggandakan efek benturan kelereng spesial.
+                int repeat = ArtefakSystem.MarbleHitRepeat;
                 if (Type == MarbleType.GotriBesi)
                 {
-                    AddChips(_def.BonusChipsOnTargetHit);
+                    for (int i = 0; i < repeat; i++) AddChips(_def.BonusChipsOnTargetHit);
                     VFXDirector.PlayGotriHeavyHit(cp.point, c.relativeVelocity.magnitude);
                 }
 
@@ -330,8 +334,27 @@ namespace Sentils.Gameplay
                     (!_def.DirectHitRequiresCleanPath || _wallBounces == 0))
                 {
                     _sniperPaid = true;
-                    AddChips(_def.DirectHitChips);
+                    for (int i = 0; i < repeat; i++) AddChips(_def.DirectHitChips);
                 }
+
+                // Jimat Penghapus Karet: Gaco tidak terpental balik setelah menabrak target.
+                // (OnCollisionEnter dipanggil setelah resolusi fisika, jadi buang komponen
+                //  kecepatan yang menjauhi target / searah normal kontak.)
+                if (ArtefakSystem.SuppressTargetBounce)
+                {
+                    Vector3 v = _rb.linearVelocity;
+                    float along = Vector3.Dot(v, cp.normal);
+                    if (along > 0f) _rb.linearVelocity = v - cp.normal * along;
+                }
+            }
+
+            // Jimat Rautan Pensil (+2 Mult / benturan antar kelereng) & Penghapus Karet (+15 Chips
+            // per benturan target). Kotak Pensil Magnet menggandakan keduanya.
+            if (other != null)
+            {
+                ArtefakSystem.OnMarbleHit(hitTarget);
+                // Mult tabrakan beruntun: kelereng ke-2 dst dalam 1 tembakan +1 Mult.
+                if (GameManager.Instance != null) GameManager.Instance.RegisterMarbleHit(other);
             }
 
             if (!_firstImpactDone && (isWall || other != null))
@@ -394,7 +417,8 @@ namespace Sentils.Gameplay
 
             Physics.IgnoreCollision(_col, hit.collider, true);
             _pierced++;
-            AddMult(_def.BonusMultPerPierce);
+            // Jimat Kotak Pensil Magnet juga menggandakan efek benturan Hantu.
+            for (int i = 0; i < ArtefakSystem.MarbleHitRepeat; i++) AddMult(_def.BonusMultPerPierce);
             VFXDirector.PlayHantuPierce(hit.point);
         }
 
@@ -439,6 +463,9 @@ namespace Sentils.Gameplay
         void StopEffects()
         {
             _stopped = true;
+            // Jimat Benang Kasur: catat apakah Gaco berhenti di dalam Lingkaran Kapur
+            // (disebut sebelum bola hilang supaya info tetap ada saat skor dihitung).
+            ArtefakSystem.RegisterShotStopped(transform.position);
             VFXDirector.DetachMarbleAura(_aura);
             VFXDirector.DetachMagnetBeam(_beam);
             _aura = null;

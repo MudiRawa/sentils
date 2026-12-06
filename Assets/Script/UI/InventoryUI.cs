@@ -296,6 +296,12 @@ namespace Sentils.UI
         void SelectMarble(int slot)
         {
             if (slot < 0 || slot >= PlayerProgress.Karung.Count) return;
+            // Kelereng belian hanya bisa dipakai 1x per level.
+            if (PlayerProgress.IsKarungUsed(slot))
+            {
+                if (detailLabel != null) detailLabel.text = "Kelereng ini sudah dipakai di level ini.";
+                return;
+            }
             PlayerProgress.SelectedKarungIndex = slot;
             var type = PlayerProgress.Karung[slot];
 
@@ -313,17 +319,33 @@ namespace Sentils.UI
 
             for (int i = 0; i < marbleButtons.Length; i++)
             {
-                if (i >= PlayerProgress.Karung.Count) continue;
+                // Slot kosong (karung belum penuh) -> kosongkan & matikan tombolnya.
+                if (i >= PlayerProgress.Karung.Count)
+                {
+                    if (marbleTitles[i] != null) marbleTitles[i].text = "";
+                    if (marbleEffects[i] != null) marbleEffects[i].text = "KOSONG - beli di Toko Bocah";
+                    var imgKosong = marbleButtons[i] != null ? marbleButtons[i].GetComponent<Image>() : null;
+                    if (imgKosong != null) imgKosong.color = Card;
+                    if (marbleButtons[i] != null) marbleButtons[i].interactable = false;
+                    continue;
+                }
+
                 var type = PlayerProgress.Karung[i];
                 var def = MarbleDatabase.Get(type);
+                bool used = PlayerProgress.IsKarungUsed(i);   // kelereng belian yang sudah dipakai level ini
 
-                if (marbleTitles[i] != null) marbleTitles[i].text = PlayerProgress.MarbleName(type);
-                if (marbleEffects[i] != null) marbleEffects[i].text = Truncate(def.Description, 96);
+                if (marbleTitles[i] != null)
+                    marbleTitles[i].text = PlayerProgress.MarbleName(type) + (used ? " (USED)" : "");
+                if (marbleEffects[i] != null)
+                    marbleEffects[i].text = used
+                        ? "Sudah dipakai level ini - hilang di level berikutnya"
+                        : Truncate(def.Description, 96);
 
                 var img = marbleButtons[i] != null ? marbleButtons[i].GetComponent<Image>() : null;
-                if (img != null) img.color = i == selected ? Teal : Card;
+                if (img != null) img.color = used ? Dim : (i == selected ? Teal : Card);
                 // kartu terpilih (teal) -> teks efek krem supaya terbaca
-                if (marbleEffects[i] != null) marbleEffects[i].color = i == selected ? Cream : Dim;
+                if (marbleEffects[i] != null) marbleEffects[i].color = !used && i == selected ? Cream : Dim;
+                if (marbleButtons[i] != null) marbleButtons[i].interactable = !used;
             }
 
             for (int i = 0; i < artifactLabels.Length; i++)
@@ -343,8 +365,7 @@ namespace Sentils.UI
                 trt.sizeDelta = new Vector2(ikon != null ? 190f : 270f, trt.sizeDelta.y);
             }
 
-            if (coinsLabel != null)
-                coinsLabel.text = "KOIN: $" + PlayerProgress.Coins + "    |    TABUNGAN: $" + PlayerProgress.Savings;
+            RefreshCoinsLabel();
 
             if (detailLabel != null && PlayerProgress.Karung.Count > 0)
             {
@@ -425,12 +446,20 @@ namespace Sentils.UI
             }
         }
 
+        void RefreshCoinsLabel()
+        {
+            if (coinsLabel == null) return;
+            coinsLabel.text = "UANG: " + PlayerProgress.Rupiah(PlayerProgress.Coins) +
+                              "    |    TABUNGAN: " + PlayerProgress.Rupiah(PlayerProgress.Savings);
+        }
+
         public static void RefreshAll()
         {
             EnsureInstance();
             if (instance == null) return;
             RefreshArtifactSlots();
             RefreshPreviewLabel();
+            instance.RefreshCoinsLabel();   // uang selalu ikut berubah walau panel tertutup
             if (instance.open) instance.Refresh();
         }
 

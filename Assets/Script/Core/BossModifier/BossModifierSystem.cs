@@ -67,6 +67,11 @@ namespace Sentils.Gameplay
         public static int CurrentLevel => _currentLevel;
         public static bool IsBossLevel => IsBossLevelFor(_currentLevel);
 
+        /// <summary>Kelereng Raja yang sedang aktif (null kalau tidak ada).</summary>
+        public static Marble KelerengRaja => _kelerengRaja;
+        /// <summary>Objek yang dipasang modifier boss (Kelereng Raja / batu penghalang).</summary>
+        public static IReadOnlyList<GameObject> SpawnedObjects => _spawned;
+
         /// <summary>Angin Puting Beliung: percepatan konstan (m/s^2). 0 = tidak ada angin.</summary>
         public static float WindAcceleration => _windAcceleration;
         /// <summary>Arah angin (sisi kanan arena, +X).</summary>

@@ -115,10 +115,10 @@ namespace Sentils.UI
             var p = instance.MakePanel("LEVEL CLEAR", $"Skor {finalScore} tercapai");
 
             instance.AddText(p,
-                $"Hadiah Level   +${levelReward}\n" +
-                $"Bonus Sisa Shot   +${shotBonus}\n" +
-                $"Bunga Tabungan ($1 / $5)   +${interest}\n\n" +
-                $"Total Koin: ${coins}",
+                $"Hadiah Level   +{PlayerProgress.Rupiah(levelReward)}\n" +
+                $"Bonus Sisa Shot   +{PlayerProgress.Rupiah(shotBonus)}\n" +
+                $"Bunga Tabungan (Rp 1.000 / Rp 5.000)   +{PlayerProgress.Rupiah(interest)}\n\n" +
+                $"Total Uang: {PlayerProgress.Rupiah(coins)}",
                 30f, Cream, TextAlignmentOptions.Center, 0f, 60f, 900f, 320f);
 
             instance.AddButton(p, "LANJUT", () => GameManager.Instance?.ContinueAfterLevelClear(),
@@ -178,15 +178,29 @@ namespace Sentils.UI
             instance.AddShopCard(p, 0, PlayerProgress.ShopArtifacts[0], 300f, 128f);
             instance.AddShopCard(p, 1, PlayerProgress.ShopArtifacts[1], 300f, -22f);
 
-            instance.AddText(p, $"KARUNG ({PlayerProgress.Karung.Count} / {PlayerProgress.KarungSize})",
+            instance.AddText(p, $"KARUNG ({PlayerProgress.Karung.Count} / {PlayerProgress.KarungSize}) - klik untuk lihat efek",
                 22f, Teal, TextAlignmentOptions.Center, 0f, -120f, 1100f, 36f);
             for (int i = 0; i < PlayerProgress.KarungSize; i++)
             {
                 int slot = i;
-                var type = PlayerProgress.Karung[i];
-                instance.AddButton(p, PlayerProgress.MarbleName(type),
-                    () => instance.SetStatus($"{PlayerProgress.MarbleName(type)} - {MarbleDatabase.Get(type).Description}"),
-                    -500f + i * 200f, -178f, 184f, 60f, Card);
+                bool filled = i < PlayerProgress.Karung.Count;
+                bool used = filled && PlayerProgress.IsKarungUsed(i);
+                string label = !filled ? "KOSONG"
+                    : PlayerProgress.MarbleName(PlayerProgress.Karung[i]) + (used ? " (USED)" : "");
+                instance.AddButton(p, label,
+                    () =>
+                    {
+                        if (!filled)
+                        {
+                            instance.SetStatus("Slot kosong. Beli kelereng di toko untuk mengisinya.");
+                            return;
+                        }
+                        var t = PlayerProgress.Karung[slot];
+                        string info = $"{PlayerProgress.MarbleName(t)} - {MarbleDatabase.Get(t).Description}";
+                        if (PlayerProgress.IsKarungUsed(slot)) info += " (sudah dipakai level ini, hilang di level berikutnya)";
+                        instance.SetStatus(info);
+                    },
+                    -500f + i * 200f, -178f, 184f, 60f, filled ? Card : Dim);
             }
 
             instance.AddText(p, $"RAK JIMAT ({PlayerProgress.Artifacts.Count} / {PlayerProgress.ArtifactSlotCount}) " +
@@ -202,7 +216,7 @@ namespace Sentils.UI
                     -405f + i * 270f, -300f, 250f, 58f, filled ? Card : Dim);
             }
 
-            instance.AddButton(p, $"ROLL TOKO (${PlayerProgress.RerollCost})",
+            instance.AddButton(p, $"ROLL TOKO ({PlayerProgress.Rupiah(PlayerProgress.RerollCost)})",
                 () => instance.RollShop(), -240f, -385f, 400f, 70f);
             instance.AddButton(p, "LANJUT KE LEVEL", () =>
             {
@@ -257,15 +271,35 @@ namespace Sentils.UI
             }
             AddText(card, name, 28f, Cream, TextAlignmentOptions.TopLeft, -10f + geser, 40f, 480f - geser * 2f, 36f);
             AddText(card, Truncate(effect, 88 - (int)(geser * 0.4f)), 18f, Dim, TextAlignmentOptions.TopLeft, -10f + geser, -4f, 480f - geser * 2f, 50f);
-            AddText(card, sold ? "TERJUAL" : $"BELI ${price}", 24f, sold ? Dim : Gold, TextAlignmentOptions.BottomRight, 130f, -46f, 240f, 34f);
+            AddText(card, sold ? "TERJUAL" : $"BELI {PlayerProgress.Rupiah(price)}", 24f, sold ? Dim : Gold, TextAlignmentOptions.BottomRight, 130f, -46f, 240f, 34f);
         }
 
         void BuyMarble(int slot, MarbleType type)
         {
             if (PlayerProgress.ShopMarbleSold[slot]) return;
+            if (PlayerProgress.IsOwned(type))
+            {
+                SetStatus($"{PlayerProgress.MarbleName(type)} sudah ada di karung.");
+                return;
+            }
+
             int price = PlayerProgress.MarblePrice(type);
-            if (PlayerProgress.Coins < price) { SetStatus($"Koin tidak cukup (butuh ${price})."); return; }
-            // bayar baru setelah slot karung dipilih (BATAL = tidak bayar)
+            if (PlayerProgress.Coins < price) { SetStatus($"Uang tidak cukup (butuh {PlayerProgress.Rupiah(price)})."); return; }
+
+            // Karung belum penuh -> langsung masuk karung & bisa dipakai lewat InventoryUI.
+            if (PlayerProgress.Karung.Count < PlayerProgress.KarungSize)
+            {
+                if (!Spend(price)) return;
+                PlayerProgress.AddMarble(type);
+                PlayerProgress.ShopMarbleSold[slot] = true;
+                SetStatus($"{PlayerProgress.MarbleName(type)} dibeli! Masuk karung " +
+                          $"({PlayerProgress.Karung.Count}/{PlayerProgress.KarungSize}). " +
+                          "Klik View_Marbles untuk memakainya.");
+                ShowShop();
+                return;
+            }
+
+            // Karung penuh -> bayar baru setelah slot pengganti dipilih (BATAL = tidak bayar).
             ShowReplaceMarble(slot, type, price);
         }
 
@@ -273,7 +307,7 @@ namespace Sentils.UI
         {
             if (PlayerProgress.ShopArtifactSold[slot]) return;
             int price = PlayerProgress.ArtifactBuyPrice(type);
-            if (PlayerProgress.Coins < price) { SetStatus($"Koin tidak cukup (butuh ${price})."); return; }
+            if (PlayerProgress.Coins < price) { SetStatus($"Uang tidak cukup (butuh {PlayerProgress.Rupiah(price)})."); return; }
 
             if (PlayerProgress.Artifacts.Count < PlayerProgress.ArtifactSlotCount)
             {
@@ -290,8 +324,8 @@ namespace Sentils.UI
         void ShowReplaceMarble(int shopSlot, MarbleType type, int price)
         {
             ClearPanel();
-            var p = MakePanel("GANTI KELERENG", "Pilih 1 dari 6 slot karung untuk diganti");
-            for (int i = 0; i < PlayerProgress.KarungSize; i++)
+            var p = MakePanel("GANTI KELERENG", "Karung penuh. Pilih 1 kelereng untuk diganti");
+            for (int i = 0; i < PlayerProgress.Karung.Count; i++)
             {
                 int slot = i;
                 AddButton(p, PlayerProgress.MarbleName(PlayerProgress.Karung[i]),
@@ -338,7 +372,7 @@ namespace Sentils.UI
             PlayerProgress.Coins += value;
             PlayerProgress.Artifacts.RemoveAt(slot);
             SyncCoins();
-            SetStatus($"{PlayerProgress.ArtifactName(type)} dijual, dapat ${value} (50%).");
+            SetStatus($"{PlayerProgress.ArtifactName(type)} dijual, dapat {PlayerProgress.Rupiah(value)} (50%).");
             ShowShop();
         }
 
@@ -348,7 +382,7 @@ namespace Sentils.UI
             if (!Spend(cost)) return;
             PlayerProgress.RerollCost++;
             PlayerProgress.GenerateShop();
-            SetStatus($"Toko diacak ulang. Biaya roll berikutnya ${PlayerProgress.RerollCost}.");
+            SetStatus($"Toko diacak ulang. Biaya roll berikutnya {PlayerProgress.Rupiah(PlayerProgress.RerollCost)}.");
             ShowShop();
         }
 
@@ -356,7 +390,7 @@ namespace Sentils.UI
         {
             if (PlayerProgress.Coins < amount)
             {
-                SetStatus($"Koin tidak cukup (butuh ${amount}).");
+                SetStatus($"Uang tidak cukup (butuh {PlayerProgress.Rupiah(amount)}).");
                 return false;
             }
             PlayerProgress.Coins -= amount;
@@ -372,8 +406,9 @@ namespace Sentils.UI
         void RefreshStatus()
         {
             if (statusText == null) return;
-            statusText.text = $"KOIN: ${PlayerProgress.Coins}    |    TABUNGAN: ${PlayerProgress.Savings}    |    " +
-                              $"ROLL: ${PlayerProgress.RerollCost}" +
+            statusText.text = $"UANG: {PlayerProgress.Rupiah(PlayerProgress.Coins)}    |    " +
+                              $"TABUNGAN: {PlayerProgress.Rupiah(PlayerProgress.Savings)}    |    " +
+                              $"ROLL: {PlayerProgress.Rupiah(PlayerProgress.RerollCost)}" +
                               (PlayerProgress.Endless ? "    |    ENDLESS" : "");
         }
 

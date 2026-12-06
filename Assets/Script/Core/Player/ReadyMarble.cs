@@ -39,6 +39,8 @@ namespace Sentils.Gameplay
             if (_skin != null) Destroy(_skin);
             _skin = ShotMarble.CreateVisual(type, transform);
             _skin.name = "ReadyMarble_Skin";
+            // Jimat Lensa Pembesar bikin semua Gaco (termasuk yang siap disentil) membesar.
+            _skin.transform.localScale *= ArtefakSystem.ShotScaleMultiplier;
             _skin.transform.position += Vector3.down * ShotMarble.TurunDariLama;   // kelereng lebih kecil -> tetap menyentuh tanah
             _shownType = type;
             _shownVarian = ShotMarble.VarianVersion;

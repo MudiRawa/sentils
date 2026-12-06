@@ -9,7 +9,9 @@ namespace Sentils.Gameplay
     {
         [Header("Lantai")]
         [SerializeField] GameObject lantaiNormal;    // lantai yang ada di scene (Ground_TanahKering)
-        [SerializeField] GameObject lantaiBecek;     // Tanah Basah (objek di scene, nonaktif) atau FBX
+        [SerializeField] GameObject lantaiBecek;     // Tanah Basah versi objek di scene (jadi template transform)
+        [Tooltip("Model FBX Tanah Basah. Kalau diisi, lantai becek memakai FBX ini.")]
+        [SerializeField] GameObject lantaiBecekFbx;  // FBX Assets/Resource/3D/Map/Tanah Basah.fbx
         [SerializeField] GameObject lantaiKeramik;   // Keramik (objek di scene, nonaktif) atau FBX
 
         [Header("Garis lingkaran (ditempel ke tiap lantai)")]
@@ -37,7 +39,8 @@ namespace Sentils.Gameplay
         {
             // lantai: Becek / Keramik ganti model, selain itu lantai normal
             GameObject pengganti = null;
-            if (m == BossModifier.TanahBecekHabisHujan) pengganti = lantaiBecek;
+            if (m == BossModifier.TanahBecekHabisHujan)
+                pengganti = lantaiBecekFbx != null ? lantaiBecekFbx : lantaiBecek;
             else if (m == BossModifier.LantaiKeramikLicin) pengganti = lantaiKeramik;
             GantiLantai(pengganti);
 
@@ -81,8 +84,11 @@ namespace Sentils.Gameplay
             if (lantaiNormal != null) lantaiNormal.SetActive(normal);
             if (normal || prefab.scene.IsValid()) return;
 
-            // lantai pengganti di posisi, putaran & skala yang sama persis dengan lantai normal
-            var t = lantaiNormal.transform;
+            // FBX Tanah Basah memakai transform yang sudah disetel di Lantai_Becek di scene
+            // (root scale dipipihkan), pengganti lain mengikuti lantai normal.
+            Transform t = (prefab == lantaiBecekFbx && lantaiBecek != null && lantaiBecek.scene.IsValid())
+                ? lantaiBecek.transform
+                : lantaiNormal.transform;
             _lantaiAktif = Instantiate(prefab, t.parent);
             _lantaiAktif.name = prefab.name + " (Boss)";
             _lantaiAktif.transform.localPosition = t.localPosition;
