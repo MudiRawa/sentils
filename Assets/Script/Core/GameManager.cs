@@ -532,8 +532,9 @@ namespace Sentils.Gameplay
         public void RetryRun()
         {
             Time.timeScale = 1f;
-            PlayerProgress.Level = Level;
-            PlayerProgress.Coins = Coins;
+            // Restart = run baru dari awal permainan: balik ke level 1, koin 0,
+            // karung default, tanpa jimat. Progres lama tidak dibawa.
+            PlayerProgress.Reset();
             ReloadScene();
         }
 
