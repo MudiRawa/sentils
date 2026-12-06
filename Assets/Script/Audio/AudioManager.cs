@@ -34,7 +34,7 @@ namespace Sentils.Audio
         const float MusikDasar = 0.55f;
         const float SfxDasar = 1f;
         const float JingleDasar = 0.8f;
-        const float GelindingDasar = 0.45f;
+        const float GelindingDasar = 0.3f;
 
         readonly Dictionary<string, AudioClip> _klip = new Dictionary<string, AudioClip>();
         readonly Dictionary<string, int> _jumlahVarian = new Dictionary<string, int>();
