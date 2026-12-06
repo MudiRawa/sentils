@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Default
   m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.MarbleDefinition
   Type: 0
-  Name: Kelereng Default (Polos)
+  Name: Kelereng Default
   Rarity: 0
   Price: 0
   Description: 'Kelereng standar tanpa efek pasif (komposisi awal: 5 buah di dalam

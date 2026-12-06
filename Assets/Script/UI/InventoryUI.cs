@@ -121,7 +121,7 @@ namespace Sentils.UI
 
             coinsLabel = AddText(rt, "", 24f, Gold, TextAlignmentOptions.Center, 0f, 310f, 1000f, 40f);
             if (coinsLabel != null) coinsLabel.name = "Coins_Label";
-            AddText(rt, "KARUNG KELERENG (6)", 26f, Teal, TextAlignmentOptions.Center,
+            AddText(rt, "KARUNG KELERENG", 26f, Teal, TextAlignmentOptions.Center,
                 0f, 265f, 1200f, 40f);
 
             for (int i = 0; i < PlayerProgress.KarungSize; i++)
@@ -146,7 +146,7 @@ namespace Sentils.UI
                 AddText(card, "", 18f, Dim, TextAlignmentOptions.TopLeft, 0f, -6f, 356f, 92f);
             }
 
-            AddText(rt, "RAK JIMAT (4)", 26f, Teal, TextAlignmentOptions.Center,
+            AddText(rt, "RAK JIMAT", 26f, Teal, TextAlignmentOptions.Center,
                 0f, -180f, 1200f, 40f);
 
             for (int i = 0; i < PlayerProgress.ArtifactSlotCount; i++)
@@ -526,8 +526,8 @@ namespace Sentils.UI
         void RefreshCoinsLabel()
         {
             if (coinsLabel == null) return;
-            coinsLabel.text = "UANG: " + PlayerProgress.Rupiah(PlayerProgress.Coins) +
-                              "    |    TABUNGAN: " + PlayerProgress.Rupiah(PlayerProgress.Savings);
+            // Tabungan tidak ditampilkan: nilainya sama dengan uang saat ini.
+            coinsLabel.text = "KOIN: " + PlayerProgress.Rupiah(PlayerProgress.Coins);
         }
 
         public static void RefreshAll()

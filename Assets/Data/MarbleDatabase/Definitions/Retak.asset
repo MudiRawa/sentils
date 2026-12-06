@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Retak
   m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.MarbleDefinition
   Type: 5
-  Name: Kelereng Retak (Belah)
+  Name: Kelereng Retak
   Rarity: 2
   Price: 5
   Description: Pada benturan pertama, kelereng membelah menjadi 2 kelereng kecil

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Hantu
   m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.MarbleDefinition
   Type: 7
-  Name: Kelereng Hantu (Bening)
+  Name: Kelereng Hantu
   Rarity: 3
   Price: 7
   Description: Menembus kelereng target pertama dan kedua tanpa kehilangan momentum

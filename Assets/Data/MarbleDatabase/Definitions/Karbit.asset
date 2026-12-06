@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Karbit
   m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.MarbleDefinition
   Type: 4
-  Name: Kelereng Karbit (Petasan)
+  Name: Kelereng Petasan
   Rarity: 2
   Price: 5
   Description: Memicu gelombang ledakan radius kecil pada benturan pertama, mementalkan

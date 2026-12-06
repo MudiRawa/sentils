@@ -178,8 +178,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: SENTILS
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 566b9192cc109dd469c3827de3400077, type: 2}
-  m_sharedMaterial: {fileID: 1148859874152114756, guid: 566b9192cc109dd469c3827de3400077, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 01839390fafa0854b8074cf51075fe93, type: 2}
+  m_sharedMaterial: {fileID: 1148859874152114756, guid: 01839390fafa0854b8074cf51075fe93, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6764,8 +6764,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Pengaturan
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 01839390fafa0854b8074cf51075fe93, type: 2}
-  m_sharedMaterial: {fileID: 1148859874152114756, guid: 01839390fafa0854b8074cf51075fe93, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 566b9192cc109dd469c3827de3400077, type: 2}
+  m_sharedMaterial: {fileID: 1148859874152114756, guid: 566b9192cc109dd469c3827de3400077, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -8536,8 +8536,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Keluar
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 01839390fafa0854b8074cf51075fe93, type: 2}
-  m_sharedMaterial: {fileID: 1148859874152114756, guid: 01839390fafa0854b8074cf51075fe93, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 566b9192cc109dd469c3827de3400077, type: 2}
+  m_sharedMaterial: {fileID: 1148859874152114756, guid: 566b9192cc109dd469c3827de3400077, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -10503,8 +10503,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Bermain
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 01839390fafa0854b8074cf51075fe93, type: 2}
-  m_sharedMaterial: {fileID: 1148859874152114756, guid: 01839390fafa0854b8074cf51075fe93, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 566b9192cc109dd469c3827de3400077, type: 2}
+  m_sharedMaterial: {fileID: 1148859874152114756, guid: 566b9192cc109dd469c3827de3400077, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sultan
   m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.MarbleDefinition
   Type: 8
-  Name: Gundu Sultan (Emas)
+  Name: Gundu Sultan
   Rarity: 3
   Price: 8
   Description: Memberikan +40 Poin dan menghasilkan +Rp 1.000 untuk setiap kelereng

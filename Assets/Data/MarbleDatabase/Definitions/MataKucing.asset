@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MataKucing
   m_EditorClassIdentifier: Assembly-CSharp::Sentils.Gameplay.MarbleDefinition
   Type: 3
-  Name: Mata Kucing (Sniper)
+  Name: Mata Kucing
   Rarity: 1
   Price: 4
   Description: Kebal terhadap angin/gesekan lantai arena dan menggandakan panjang
