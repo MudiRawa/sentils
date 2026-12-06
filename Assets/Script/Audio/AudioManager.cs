@@ -359,9 +359,14 @@ namespace Sentils.Audio
 
             // klip sesuai lantai
             var m = BossModifierSystem.CurrentModifier;
-            string nama = m == BossModifier.TanahBecekHabisHujan ? "Gelinding_Lumpur_Loop"
+            // lumpur: bukan loop, tapi cipratan kecil berulang (lebih terasa lumpur)
+            bool becek = m == BossModifier.TanahBecekHabisHujan;
+            string nama = becek ? null
                         : m == BossModifier.LantaiKeramikLicin ? "Gelinding_Keramik_Loop" : "Gelinding_Pasir_Loop";
-            _klip.TryGetValue(nama, out var klip);
+            AudioClip klip = null;
+            if (nama != null) _klip.TryGetValue(nama, out klip);
+            if (becek) CipratanJalan();
+            float lantaiVol = nama == "Gelinding_Keramik_Loop" ? 0.12f : 0.07f;   // sangat pelan (naikkan kalau kurang terdengar)
 
             // 4 kelereng tercepat yang menyentuh tanah dapat suara
             _bola.Sort((a, b) => Kecepatan(b.rb).CompareTo(Kecepatan(a.rb)));
@@ -377,7 +382,7 @@ namespace Sentils.Audio
                     bool diTanah = rb.position.y - _bola[i].jari < 0.15f;
                     if (diTanah && v > 0.25f)
                     {
-                        target = Mathf.Pow(Mathf.Clamp01(v / 9f), 0.7f) * GelindingDasar * _volSfx;
+                        target = Mathf.Pow(Mathf.Clamp01(v / 9f), 0.9f) * GelindingDasar * lantaiVol * _volSfx;
                         nada = Mathf.Clamp(0.75f + v * 0.06f, 0.75f, 1.4f);
                         g.src.transform.position = rb.position;
                     }
@@ -387,6 +392,31 @@ namespace Sentils.Audio
                 g.src.volume = Mathf.MoveTowards(g.src.volume, target, Time.unscaledDeltaTime * 3f);
                 g.src.pitch = Mathf.Lerp(g.src.pitch, nada, Time.unscaledDeltaTime * 8f);
                 if (g.src.volume <= 0.001f && g.src.isPlaying && target <= 0.001f) g.src.Pause();
+            }
+        }
+
+        // kelereng yang menggelinding di lumpur: "cepek" kecil makin rapat kalau makin cepat
+        readonly Dictionary<Rigidbody, float> _jedaCiprat = new Dictionary<Rigidbody, float>();
+
+        void CipratanJalan()
+        {
+            if (_state == GameFlowState.Paused) return;
+            int dibunyikan = 0;
+            foreach (var (rb, jari) in _bola)
+            {
+                if (rb == null || dibunyikan >= 3) continue;
+                float v = Kecepatan(rb);
+                if (v < 0.4f || rb.position.y - jari > 0.15f) continue;
+                _jedaCiprat.TryGetValue(rb, out var sisa);
+                sisa -= Time.unscaledDeltaTime;
+                if (sisa <= 0f)
+                {
+                    float vol = Mathf.Lerp(0.08f, 0.3f, Mathf.Clamp01(v / 8f));
+                    SfxNada("Lumpur_Ciprat", vol, Random.Range(1.05f, 1.35f));   // nada sedikit naik = cipratan kecil
+                    sisa = Mathf.Lerp(0.45f, 0.16f, Mathf.Clamp01(v / 8f)) * Random.Range(0.8f, 1.2f);
+                    dibunyikan++;
+                }
+                _jedaCiprat[rb] = sisa;
             }
         }
 
