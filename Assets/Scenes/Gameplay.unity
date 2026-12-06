@@ -9650,6 +9650,8 @@ MonoBehaviour:
   OrbitSpeed: 0.18
   MinPitch: 8
   MaxPitch: 50
+  LimitYaw: 1
+  MaxYawFromDefault: 40
 --- !u!114 &990100002
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -27,7 +27,12 @@ namespace Sentils.Gameplay
         public float MinPitch = 8f;
         public float MaxPitch = 50f;
 
+        [Header("Batas Orbit Kiri-Kanan")]
+        public bool LimitYaw = true;
+        public float MaxYawFromDefault = 75f; // derajat maksimal ke kiri/kanan dari arah awal
+
         float _yaw;
+        float _defaultYaw;                 // arah hadap awal (dari LaunchOrigin ke tengah arena)
         float _pitch = 28f;
         Vector3 _followForward;
         Vector3 _positionVelocity;
@@ -51,6 +56,7 @@ namespace Sentils.Gameplay
                 if (toCenter.sqrMagnitude > 0.001f) dir = toCenter.normalized;
             }
             _yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+            _defaultYaw = _yaw;
             _pitch = 28f;
             _followForward = Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward;
             _ready = true;
@@ -64,6 +70,13 @@ namespace Sentils.Gameplay
 
             Vector2 delta = mouse.delta.ReadValue();
             _yaw += delta.x * OrbitSpeed;
+            if (LimitYaw)
+            {
+                // Batasi putaran kiri-kanan relatif ke arah awal, supaya tidak bisa mutar 360 derajat.
+                float offset = Mathf.Clamp(Mathf.DeltaAngle(_defaultYaw, _yaw),
+                    -MaxYawFromDefault, MaxYawFromDefault);
+                _yaw = _defaultYaw + offset;
+            }
             _pitch = Mathf.Clamp(_pitch - delta.y * OrbitSpeed, MinPitch, MaxPitch);
         }
 
