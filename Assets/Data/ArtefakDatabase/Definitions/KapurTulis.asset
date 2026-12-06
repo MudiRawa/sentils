@@ -19,7 +19,7 @@ MonoBehaviour:
   PriceBuy: 4
   PriceSell: 2
   TriggerEvent: Passive / OnShotStart
-  Effect: Memperpanjang garis prediksi bidikan 2x lipat dan memberi +20 Chips di
+  Effect: Memperpanjang garis prediksi bidikan 2x lipat dan memberi +20 Poin di
     awal tembakan.
   ModelPrefab: {fileID: 919132149155446097, guid: c17e6df1de88bb64f8c536bece1b284d, type: 3}
   ModelScale: 1

@@ -19,7 +19,7 @@ MonoBehaviour:
   PriceBuy: 7
   PriceSell: 3
   TriggerEvent: OnKnockout
-  Effect: Setiap kelereng target yang keluar lingkaran menambah +10 Chips permanen
+  Effect: Setiap kelereng target yang keluar lingkaran menambah +10 Poin permanen
     pada skor dasar selama level tersebut.
   ModelPrefab: {fileID: 919132149155446097, guid: 78467b1fae393d04d98aa1f4fab65979, type: 3}
   ModelScale: 1

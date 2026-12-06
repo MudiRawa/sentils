@@ -16,7 +16,7 @@ MonoBehaviour:
   Name: Gotri Besi
   Rarity: 1
   Price: 3
-  Description: Daya dorong (knockback) masif; memberi +35 Chips setiap menabrak kelereng
+  Description: Daya dorong (knockback) masif; memberi +35 Poin setiap menabrak kelereng
     target.
   ModelPrefab: {fileID: 5120348749906920788, guid: 10911df4c4e5bf141b2d0eab8a420b9f, type: 3}
   ModelScale: 1

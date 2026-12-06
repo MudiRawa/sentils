@@ -7,7 +7,7 @@ namespace Sentils.Gameplay
 {
     /// <summary>
     /// Progres pemain yang harus selamat dari reload scene (Figma Flow 3).
-    /// Dipakai GameManager saat setup level, MarblePickerUI untuk karung 6 kelereng,
+    /// Dipakai GameManager saat setup level, InventoryUI untuk karung 6 kelereng,
     /// dan FlowOverlayUI untuk Toko Bocah.
     ///
     /// Awal run pemain HANYA punya Kelereng Default. Kelereng lain dibeli di Toko Bocah

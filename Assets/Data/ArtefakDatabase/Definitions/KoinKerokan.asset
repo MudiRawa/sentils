@@ -19,7 +19,7 @@ MonoBehaviour:
   PriceBuy: 6
   PriceSell: 3
   TriggerEvent: OnShotEnd
-  Effect: Mendapatkan +$1 Koin langsung jika 1 tembakan menghasilkan minimal 3 pantulan
+  Effect: Mendapatkan +Rp 1.000 langsung jika 1 tembakan menghasilkan minimal 3 pantulan
     dinding.
   ModelPrefab: {fileID: 919132149155446097, guid: 2bf5a0a3b5577d9428c091c680bb701a, type: 3}
   ModelScale: 1

@@ -10,7 +10,7 @@ namespace Sentils.UI
 {
     /// <summary>
     /// UI runtime untuk Figma Flow 2 (Pause Menu) dan Flow 3 (Level Clear Overlay,
-    /// Victory Screen, Toko Bocah, Game Over). Dibuat lewat kode seperti MarblePickerUI
+    /// Victory Screen, Toko Bocah, Game Over). Dibuat lewat kode (seperti InventoryUI)
     /// supaya tidak perlu merakit scene manual dan selamat dari reload scene.
     /// </summary>
     public class FlowOverlayUI : MonoBehaviour
@@ -269,9 +269,13 @@ namespace Sentils.UI
                 var gambar = ArtefakIkon.Pasang(card, ikon, new Vector2(0f, 0.5f), new Vector2(64f, 0f), new Vector2(105f, 105f));
                 if (sold && gambar != null) gambar.color = new Color(1f, 1f, 1f, 0.45f);
             }
-            AddText(card, name, 28f, Cream, TextAlignmentOptions.TopLeft, -10f + geser, 40f, 480f - geser * 2f, 36f);
-            AddText(card, Truncate(effect, 88 - (int)(geser * 0.4f)), 18f, Dim, TextAlignmentOptions.TopLeft, -10f + geser, -4f, 480f - geser * 2f, 50f);
-            AddText(card, sold ? "TERJUAL" : $"BELI {PlayerProgress.Rupiah(price)}", 24f, sold ? Dim : Gold, TextAlignmentOptions.BottomRight, 130f, -46f, 240f, 34f);
+            AddText(card, name, 28f, Cream, TextAlignmentOptions.TopLeft, -10f + geser, 42f, 480f - geser * 2f, 34f);
+            // Deskripsi panjang: tampilkan teks utuh, font mengecil otomatis supaya tidak terpotong.
+            var desc = AddText(card, effect, 18f, Dim, TextAlignmentOptions.TopLeft, -10f + geser, -6f, 480f - geser * 2f, 62f);
+            desc.enableAutoSizing = true;
+            desc.fontSizeMin = 10f;
+            desc.fontSizeMax = 18f;
+            AddText(card, sold ? "TERJUAL" : $"BELI {PlayerProgress.Rupiah(price)}", 22f, sold ? Dim : Gold, TextAlignmentOptions.BottomRight, 130f, -52f, 240f, 28f);
         }
 
         void BuyMarble(int slot, MarbleType type)
@@ -501,13 +505,6 @@ namespace Sentils.UI
             rt.anchorMax = max;
             rt.pivot = pivot;
             return rt;
-        }
-
-        static string Truncate(string text, int max)
-        {
-            if (string.IsNullOrEmpty(text)) return "-";
-            text = text.Replace("\n", " ");
-            return text.Length <= max ? text : text.Substring(0, max) + "...";
         }
 
         static Sprite MakeRoundedSprite(int size, float radius)

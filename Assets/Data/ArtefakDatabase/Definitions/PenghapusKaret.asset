@@ -19,7 +19,7 @@ MonoBehaviour:
   PriceBuy: 4
   PriceSell: 2
   TriggerEvent: OnMarbleHit
-  Effect: Mencegah Gaco terpental balik saat menabrak target, serta memberi +15 Chips
+  Effect: Mencegah Gaco terpental balik saat menabrak target, serta memberi +15 Poin
     tiap benturan.
   ModelPrefab: {fileID: 919132149155446097, guid: 9275c7f595d586a4f9ff8ce52226f605, type: 3}
   ModelScale: 1

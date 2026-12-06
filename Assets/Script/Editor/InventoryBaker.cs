@@ -45,22 +45,10 @@ namespace Sentils.Editor
             EditorUtility.SetDirty(inv);
             EditorUtility.SetDirty(hud);
 
-            // 2) Sembunyikan panel lama MarblePicker.
-            var picker = GameObject.Find("MarblePicker_Canvas");
-            if (picker != null)
-            {
-                Transform panel = picker.transform.Find("Panel");
-                if (panel != null)
-                {
-                    panel.gameObject.SetActive(false);
-                    EditorUtility.SetDirty(panel.gameObject);
-                }
-            }
-
-            // 3) Tombol GESER (dibake, tidak dibuat runtime).
+            // 2) Tombol GESER (dibake, tidak dibuat runtime).
             if (root != null) BakeMoveButton(root);
 
-            // 4) Slot artefak atas dalam kondisi kosong default + disimpan.
+            // 3) Slot artefak atas dalam kondisi kosong default + disimpan.
             if (root != null) BakeArtifactSlots(root);
 
             EditorUtility.SetDirty(hud);

@@ -19,7 +19,7 @@ MonoBehaviour:
   PriceBuy: 5
   PriceSell: 2
   TriggerEvent: OnShotEnd
-  Effect: Memberi +25 Chips untuk setiap Kelereng Default (polos) yang masih tersisa
+  Effect: Memberi +25 Poin untuk setiap Kelereng Default (polos) yang masih tersisa
     di dalam karung.
   ModelPrefab: {fileID: 919132149155446097, guid: 8079bcb0679a55a49bd90d5a790ba70a, type: 3}
   ModelScale: 1

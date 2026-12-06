@@ -65,6 +65,17 @@ namespace Sentils.Gameplay
         public int MaxLevel = 6;
         public bool IsBossLevel;
 
+        [Header("Geser Posisi")]
+        [Min(0f)]
+        [Tooltip("Jarak geser minimum tiap klik Geser (meter).")]
+        public float MoveMinDistance = 0.6f;
+        [Min(0f)]
+        [Tooltip("Jarak geser maksimum tiap klik Geser (meter).")]
+        public float MoveMaxDistance = 1.2f;
+        [Min(0f)]
+        [Tooltip("Batas posisi geser dari tengah arena (meter), supaya tidak meleset terlalu jauh.")]
+        public float MoveLimit = 1.6f;
+
         // State-machine Flow 2
         public GameFlowState State { get; private set; } = GameFlowState.LevelSetup;
         public event Action<GameFlowState> OnStateChanged;
@@ -80,7 +91,6 @@ namespace Sentils.Gameplay
         Coroutine settleRoutine;
         GameFlowState stateBeforePause;
         Vector3 launchHome;
-        int moveSlot;
 
         void Awake()
         {
@@ -168,7 +178,6 @@ namespace Sentils.Gameplay
             IsLevelComplete = false;
             IsGameOver = false;
             AllLevelsComplete = false;
-            moveSlot = 0;
 
             // Kelereng belian yang dipakai di level sebelumnya hilang di level ini.
             // (Retry level yang sama tidak membuangnya.)
@@ -308,8 +317,10 @@ namespace Sentils.Gameplay
             {
                 LevelClear(finalScore);
             }
-            else if (ShotsLeft <= 0)
+            else if (ShotsLeft <= 0 || TargetsRemaining <= 0)
             {
+                // Kalah kalau kesempatan menembak habis ATAU semua kelereng target
+                // sudah keluar arena, sementara skor belum mencapai target.
                 GameOverSequence(finalScore);
             }
             else
@@ -456,28 +467,48 @@ namespace Sentils.Gameplay
         void GameOverSequence(int finalScore)
         {
             IsGameOver = true;
-            Debug.Log($"[Flow2] GAME OVER. Score {finalScore}/{TargetScore}, shots {ShotsLeft}");
+            Debug.Log($"[Flow2] GAME OVER. Score {finalScore}/{TargetScore}, shots {ShotsLeft}, targets {TargetsRemaining}");
             SetState(GameFlowState.GameOver);
             Sentils.UI.FlowOverlayUI.ShowGameOver(finalScore, TargetScore);
         }
 
         // ---------------- AKSI PEMAIN: GESER / PAUSE ----------------
-        /// <summary>(Klik Tombol Geser) -> {Geser > 0?} -> [Pindah Posisi].</summary>
+        /// <summary>(Klik Tombol Geser) -> {Geser > 0?} -> [Pindah Posisi acak kiri/kanan].</summary>
         public bool TryMovePosition()
         {
             if (State != GameFlowState.PlayerTurn || MovesLeft <= 0) return false;
             if (Slingshot == null || Slingshot.LaunchOrigin == null || Arena == null) return false;
 
             MovesLeft--;
-            moveSlot = (moveSlot + 1) % 3;
-            float[] offsets = { -1.6f, 0f, 1.6f };
+
+            // Arah acak kiri/kanan, jarak acak pendek supaya tidak meleset terlalu jauh.
+            float direction = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+            float minD = Mathf.Min(MoveMinDistance, MoveMaxDistance);
+            float maxD = Mathf.Max(MoveMinDistance, MoveMaxDistance);
+            float distance = UnityEngine.Random.Range(minD, maxD);
+
             Vector3 c = Arena.Center;
-            float z = c.z - Arena.Radius + 0.9f;
+            float limit = Mathf.Max(0f, MoveLimit);
+            float x = Mathf.Clamp(Slingshot.LaunchOrigin.position.x + direction * distance,
+                                 c.x - limit, c.x + limit);
+            float z = launchHome.z;
 
-            Slingshot.LaunchOrigin.position =
-                new Vector3(c.x + offsets[moveSlot], launchHome.y, z);
+            // Tetap di LUAR lingkaran arena (mis. saat Lingkaran Membesar):
+            // kalau titik masuk ke dalam radius, dorong keluar menjauh dari pusat.
+            Vector2 flat = new Vector2(x - c.x, z - c.z);
+            float minDist = Arena.Radius + 0.5f;
+            if (flat.sqrMagnitude < minDist * minDist)
+            {
+                flat = flat.sqrMagnitude > 0.0001f
+                    ? flat.normalized * minDist
+                    : Vector2.down * minDist;
+                x = c.x + flat.x;
+                z = c.z + flat.y;
+            }
 
-            Debug.Log($"[Flow2] Pindah posisi #{moveSlot + 1}. Geser tersisa: {MovesLeft}");
+            Slingshot.LaunchOrigin.position = new Vector3(x, launchHome.y, z);
+
+            Debug.Log($"[Flow2] Geser acak {(direction < 0f ? "kiri" : "kanan")} {distance:0.00}m -> x={x:0.00}. Geser tersisa: {MovesLeft}");
             return true;
         }
 

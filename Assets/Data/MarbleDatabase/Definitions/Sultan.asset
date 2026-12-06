@@ -16,7 +16,7 @@ MonoBehaviour:
   Name: Gundu Sultan (Emas)
   Rarity: 3
   Price: 8
-  Description: Memberikan +40 Chips dan menghasilkan +$1 Koin untuk setiap kelereng
+  Description: Memberikan +40 Poin dan menghasilkan +Rp 1.000 untuk setiap kelereng
     target yang keluar lingkaran dalam tembakan ini.
   ModelPrefab: {fileID: 7532263989339762638, guid: 8fb749ee0c1af2d4293ecc4aea660873, type: 3}
   ModelScale: 1

@@ -14,6 +14,10 @@ namespace Sentils.Gameplay
         public Transform LaunchOrigin;        // titik kelereng keluar
         public float Power = 8f;              // kecepatan tembak per satuan tarikan
         public float MaxSpeed = 22f;          // batas kecepatan tembak
+        [Tooltip("Fraksi tinggi layar untuk tarikan 100%. 0.22 = 22% tinggi layar.")]
+        [Range(0.05f, 0.6f)] public float FullPullScreenFraction = 0.22f;
+        [Tooltip("Tarikan 100% dijamin tercapai sebelum kursor mentok tepi layar. 0.9 = 90% jarak ke tepi.")]
+        [Range(0.3f, 1f)] public float EdgeReachFraction = 0.9f;
         public LineRenderer AimLine;          // garis bidik
 
         // [JENIS KELERENG] Jenis kelereng yang ditembak berikutnya.
@@ -71,12 +75,17 @@ namespace Sentils.Gameplay
             // Sedang tarik: perbarui kekuatan dan garis bidik
             if (mouse.leftButton.isPressed && isDragging)
             {
-                Vector3 pull = ScreenDragToWorld(dragStartScreen, mouse.position.ReadValue());
+                Vector2 now = mouse.position.ReadValue();
+                Vector2 pullPixels = dragStartScreen - now;
+                // Kekuatan dinormalisasi dari piksel (bukan jarak dunia) supaya 100% tetap
+                // tercapai walau kelereng berada di bawah layar dan ruang tarik ke bawah sempit.
+                CurrentPull01 = Mathf.Clamp01(pullPixels.magnitude / MaxPullPixels(dragStartScreen, pullPixels));
+
                 // Jimat Ketapel Kayu: kecepatan maksimal naik 25%.
                 float maxPull = MaxSpeed * ArtefakSystem.MaxSpeedMultiplier / Mathf.Max(0.01f, Power);
-                if (pull.magnitude > maxPull)
-                    pull = pull.normalized * maxPull;
-                CurrentPull01 = Mathf.Clamp01(pull.magnitude / Mathf.Max(0.001f, maxPull));
+                Vector3 pullDir = ScreenDragToWorld(dragStartScreen, now);
+                if (pullDir.sqrMagnitude > 0.0001f) pullDir.Normalize();
+                Vector3 pull = pullDir * (CurrentPull01 * maxPull);
                 if (AimLine != null)
                 {
                     AimLine.SetPosition(0, LaunchOrigin.position);
@@ -92,16 +101,36 @@ namespace Sentils.Gameplay
             if (mouse.leftButton.wasReleasedThisFrame && isDragging)
             {
                 isDragging = false;
-                LastShotPower01 = CurrentPull01;   // simpan sebelum di-reset (dipakai jimat Ketapel Kayu)
+                Vector2 now = mouse.position.ReadValue();
+                Vector2 pullPixels = dragStartScreen - now;
+                float power01 = Mathf.Clamp01(pullPixels.magnitude / MaxPullPixels(dragStartScreen, pullPixels));
+                LastShotPower01 = power01;   // simpan sebelum di-reset (dipakai jimat Ketapel Kayu)
                 CurrentPull01 = 0f;
                 if (AimLine != null) AimLine.enabled = false;
-                Vector3 pull = ScreenDragToWorld(dragStartScreen, mouse.position.ReadValue());
-                if (pull.sqrMagnitude < 0.05f) return;
+                if (pullPixels.sqrMagnitude < 25f) return;
 
                 float maxSpeed = MaxSpeed * ArtefakSystem.MaxSpeedMultiplier;
-                float speed = Mathf.Clamp(pull.magnitude * Power, 0f, maxSpeed);
-                Shoot(pull.normalized * speed);
+                Shoot(ScreenDragToWorld(dragStartScreen, now).normalized * (power01 * maxSpeed));
             }
+        }
+
+        // Jarak tarik (piksel) yang dianggap 100%.
+        // Adaptif: kalau tarikan dimulai dekat tepi layar (kelereng di bawah), 100% dicapai
+        // sebelum kursor mentok tepi, jadi pemain tidak terkunci di separuh power.
+        float MaxPullPixels(Vector2 start, Vector2 pullPixels)
+        {
+            float byScreen = Screen.height * FullPullScreenFraction;
+            if (pullPixels.sqrMagnitude < 1f) return Mathf.Max(1f, byScreen);
+
+            Vector2 dir = -pullPixels.normalized;   // arah kursor bergerak menuju tepi layar
+            float room = float.PositiveInfinity;
+            if (dir.x > 0.0001f) room = Mathf.Min(room, (Screen.width - start.x) / dir.x);
+            else if (dir.x < -0.0001f) room = Mathf.Min(room, start.x / -dir.x);
+            if (dir.y > 0.0001f) room = Mathf.Min(room, (Screen.height - start.y) / dir.y);
+            else if (dir.y < -0.0001f) room = Mathf.Min(room, start.y / -dir.y);
+
+            if (float.IsInfinity(room)) return Mathf.Max(1f, byScreen);
+            return Mathf.Max(1f, Mathf.Min(byScreen, room * EdgeReachFraction));
         }
 
         // Buat kelereng langsung dari data MarbleDefinition (tanpa prefab / MarbleAbility)

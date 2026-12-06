@@ -19,7 +19,7 @@ MonoBehaviour:
   PriceBuy: 4
   PriceSell: 2
   TriggerEvent: OnFirstKnockout
-  Effect: +50 Chips jika kelereng target pertama keluar lingkaran tanpa Gaco menyentuh
+  Effect: +50 Poin jika kelereng target pertama keluar lingkaran tanpa Gaco menyentuh
     dinding terlebih dahulu.
   ModelPrefab: {fileID: 919132149155446097, guid: 4f1b966d1f294b04b8a6a5fc59a91764, type: 3}
   ModelScale: 1

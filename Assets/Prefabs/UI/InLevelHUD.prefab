@@ -10007,7 +10007,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: +4 KOIN
+  m_text: +Rp 4.000
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 566b9192cc109dd469c3827de3400077, type: 2}
   m_sharedMaterial: {fileID: 1148859874152114756, guid: 566b9192cc109dd469c3827de3400077, type: 2}
@@ -10144,7 +10144,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: CHIPS
+  m_text: POIN
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 566b9192cc109dd469c3827de3400077, type: 2}
   m_sharedMaterial: {fileID: 1148859874152114756, guid: 566b9192cc109dd469c3827de3400077, type: 2}
