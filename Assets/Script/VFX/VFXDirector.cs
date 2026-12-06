@@ -89,6 +89,7 @@ namespace Sentils.VFXJuice
 
         public static void PlayWallBounce(Vector3 position, Vector3 normal, float speed)
         {
+            Sentils.Audio.AudioManager.Sfx("Pantul_Dinding", Mathf.Clamp01(speed / 8f));
             if (!Ready) return;
             if (normal.sqrMagnitude < 1e-4f) normal = Vector3.up;
             Spawn(_instance.wallBounce, position, Quaternion.LookRotation(normal), Scale(speed));
@@ -97,6 +98,7 @@ namespace Sentils.VFXJuice
 
         public static void PlayMarbleHit(Vector3 position, float impactSpeed)
         {
+            Sentils.Audio.AudioManager.Sfx("Kelereng_Tabrak", Mathf.Clamp(impactSpeed / 7f, 0.25f, 1f), 0.1f);
             if (!Ready) return;
             Spawn(_instance.marbleHit, position, Quaternion.identity, Scale(impactSpeed));
             if (impactSpeed > 6f) Shake(0.15f);
@@ -104,6 +106,7 @@ namespace Sentils.VFXJuice
 
         public static void PlayTargetKnockout(Vector3 position)
         {
+            Sentils.Audio.AudioManager.Sfx("Target_Keluar", 0.9f, 0.02f);
             if (!Ready) return;
             Spawn(_instance.targetKnockout, position, Quaternion.identity, 1f);
             Shake(0.7f);
@@ -112,6 +115,7 @@ namespace Sentils.VFXJuice
 
         public static void PlayKarbitExplosion(Vector3 position, float explosionRadius)
         {
+            Sentils.Audio.AudioManager.Sfx("Karbit_Ledak", 1f, 0.03f);
             if (!Ready) return;
             float scale = Mathf.Max(0.1f, explosionRadius / _instance.karbitPrefabRadius);
             Spawn(_instance.karbitExplosion, position, Quaternion.identity, scale);
@@ -123,6 +127,7 @@ namespace Sentils.VFXJuice
         /// <summary>'direction' = arah laju kelereng Retak saat membelah.</summary>
         public static void PlayRetakSplit(Vector3 position, Vector3 direction)
         {
+            Sentils.Audio.AudioManager.Sfx("Retak_Pecah");
             if (!Ready) return;
             direction.y = 0f;
             if (direction.sqrMagnitude < 1e-4f) direction = Vector3.forward;
@@ -133,6 +138,7 @@ namespace Sentils.VFXJuice
 
         public static void PlayHantuPierce(Vector3 position)
         {
+            Sentils.Audio.AudioManager.Sfx("Hantu_Tembus", 0.85f);
             if (!Ready) return;
             Spawn(_instance.hantuPierce, position, Quaternion.identity, 1f);
             Shake(0.3f);
@@ -141,6 +147,7 @@ namespace Sentils.VFXJuice
 
         public static void PlayGotriHeavyHit(Vector3 position, float impactSpeed)
         {
+            Sentils.Audio.AudioManager.Sfx("Gotri_Hantam", Mathf.Clamp(impactSpeed / 6f, 0.5f, 1f));
             if (!Ready) return;
             Spawn(_instance.gotriHeavyHit, position, Quaternion.identity, Scale(impactSpeed));
             Shake(0.9f);
@@ -151,6 +158,7 @@ namespace Sentils.VFXJuice
         // Bola Bekel mantul dinding -> cincin hijau "boing"
         public static void PlayBekelBoing(Vector3 position, Vector3 normal, float speed)
         {
+            Sentils.Audio.AudioManager.Sfx("Bekel_Boing", Mathf.Clamp(speed / 6f, 0.4f, 1f), 0.12f);
             if (!Ready) return;
             if (normal.sqrMagnitude < 1e-4f) normal = Vector3.up;
             Spawn(_instance.bekelBoing, position, Quaternion.LookRotation(normal), Scale(speed));
@@ -159,6 +167,7 @@ namespace Sentils.VFXJuice
 
         public static void PlaySultanKnockout(Vector3 position)
         {
+            Sentils.Audio.AudioManager.Sfx("Sultan_Koin", 1f, 0.02f);
             if (!Ready) return;
             Spawn(_instance.sultanKnockout, position, Quaternion.identity, 1f);
             Shake(0.7f);

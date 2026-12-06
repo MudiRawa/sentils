@@ -75,10 +75,15 @@ namespace Sentils.VFXJuice
                     Vector3 dasar = new Vector3(p.x, p.y - k.jari + 0.03f, p.z);
                     if (_mode == Mode.Becek)
                     {
+                        Sentils.Audio.AudioManager.Sfx("Lumpur_Ciprat", 0.8f, 0.12f);
                         Semburan(_ciprat, dasar, 45, 3.4f, LumpurGelap, LumpurTerang, 0.08f, 0.2f, 0.9f);
                         Semburan(_ciprat, dasar, 12, 2.6f, AirKeruh, Color.white, 0.05f, 0.1f, 0.6f);
                     }
-                    else Semburan(_kilau, dasar + Vector3.up * k.jari, 14, 1.6f, Color.white, new Color(0.7f, 0.9f, 1f), 0.08f, 0.18f, 0.45f);
+                    else
+                    {
+                        Sentils.Audio.AudioManager.Sfx("Keramik_Licin", 0.7f, 0.1f);
+                        Semburan(_kilau, dasar + Vector3.up * k.jari, 14, 1.6f, Color.white, new Color(0.7f, 0.9f, 1f), 0.08f, 0.18f, 0.45f);
+                    }
                 }
                 k.speedLalu = speed;
             }
